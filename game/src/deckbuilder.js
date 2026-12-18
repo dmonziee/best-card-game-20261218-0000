@@ -1,7 +1,7 @@
 // ARUS — Deck Builder (self-mounting overlay, no app.js changes needed).
 //
 // A floating "Deck Builder" button is injected into <body>; opening it
-// shows a full-screen builder over the game: all 64 relics with
+// shows a full-screen builder over the game: all 70 relics with
 // rarity / keyword / element / set filters + search, click to add,
 // a live mana curve, validation, random/reset, a shareable deck code,
 // and saving to localStorage. engine.js reads the saved deck
@@ -312,7 +312,7 @@ function mount() {
         <div>
           <h1 class="arus-db-title">🂠 DECK BUILDER</h1>
           <p class="arus-db-sub">Racik deck <b>${DECK_SIZE} kartu</b> dari ${CARDS.length} relic (termasuk set
-          <b>Relik Dalam</b>). Maks ${MAX_COPIES} salinan per kartu, Legendary maks ${LEGENDARY_MAX}.
+          <b>Relik Dalam</b> &amp; <b>Musim Badai</b>). Maks ${MAX_COPIES} salinan per kartu, Legendary maks ${LEGENDARY_MAX}.
           Deck yang disimpan otomatis dipakai di duel berikutnya.</p>
         </div>
         <button type="button" class="arus-db-close" data-db-action="close">✕ Tutup (Esc)</button>
@@ -337,8 +337,7 @@ function mount() {
             </select>
             <select id="arus-db-set" aria-label="Filter set">
               <option value="">Semua set</option>
-              <option value="Relik Dalam">Relik Dalam</option>
-              <option value="Set Inti">Set Inti</option>
+              ${[...new Set(CARDS.map((c) => c.set || "Set Inti"))].map((s) => `<option value="${esc(s)}">${esc(s)}</option>`).join("")}
             </select>
             <select id="arus-db-sort" aria-label="Urutkan">
               <option value="cost">Biaya ↑</option>

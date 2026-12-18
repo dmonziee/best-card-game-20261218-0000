@@ -6,7 +6,7 @@
 
 **ARUS — Duel Relik Nusantara.** An original archipelago row-battler card game:
 three lanes (Harbor, Reef, Lighthouse), a turning tide dial that empowers one
-element each round, **64 playable relic cards** across Wave, Flame, Leaf and Stone with
+element each round, **70 playable relic cards** across Wave, Flame, Leaf and Stone with
 keywords Surge, Shield, Pierce, Heal, Storm, Draw plus the Relik Dalam set —
 Chain, Echo, Sacrifice, Ebb, **Badai** (storm strike on the strongest rival
 relic) and **Layar** (sail power from neighbouring lanes) — three heroes with passives, a five-captain
@@ -23,6 +23,12 @@ branching sea map (draft 1-of-3 rewards, events, rest lagoons, persistent hero
 HP) ending in a **Boss Raid** against the Leviathan with telegraphed intents
 and an enraged second phase, plus the **Relic Codex** — a 72-card archive
 with faction art, rarity foil, filters and keyword glossary.
+New in v6: **Monsoon Season**, a 7-day storm run where each day's weather
+rewrites a duel rule for both sides (Ombak +2, Api −1, heavy-relic discounts,
+a flooded lane, round-start lightning), wins claim a passive relic 1-from-3,
+HP carries over, one loss ends the season, and Day 7 is **Raja Badai**, the
+Storm King — plus six new **Musim Badai** relics (70 playable in all) and a
+visual refresh across the title, duel, voyage and codex scenes.
 Keyboard and mouse, fully offline static files.
 
 ## Run it

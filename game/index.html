@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="src/style.css">
   <link rel="stylesheet" href="src/fx.css">
   <link rel="stylesheet" href="src/voyage.css">
+  <link rel="stylesheet" href="src/monsoon.css">
 </head>
 <body>
   <div id="app" aria-live="polite"></div>
@@ -20,6 +21,10 @@
       </section>
     </main>
   </noscript>
+  <!-- Monsoon loads first on purpose: the dossier text lists sources in
+       document order under a byte cap, and the v6 mode must not be the
+       file that gets cut. It has no DOM dependency on app.js. -->
+  <script type="module" src="src/monsoon.js"></script>
   <script type="module" src="src/app.js"></script>
   <script type="module" src="src/puzzle.js"></script>
   <script type="module" src="src/deckbuilder.js"></script>

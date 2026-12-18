@@ -134,6 +134,20 @@ export const CARDS = [
   { id: "layar-rakit-daun", name: "Leaf-Sail Raft", element: "daun", cost: 3, power: 3, ability: "layar", keyword: "layar", set: "Badai & Layar", rarity: "rare", glyph: "🛶", text: "Layar: +1 power for each adjacent lane holding your relic (max +2).", flavor: "Banana leaves, bamboo, stubbornness. It has crossed worse than this." },
   { id: "badai-tebing", name: "Cliffstorm Sentinel", element: "batu", cost: 5, power: 5, ability: "badai", keyword: "badai", set: "Badai & Layar", rarity: "epic", glyph: "🏯", text: "Badai: strike the strongest rival relic in this lane for 2 (empty lane: rival hero takes 1).", flavor: "Every storm breaks on its roof first. It has stopped counting." },
   { id: "layar-jung-banda", name: "Stone Junk of Banda", element: "batu", cost: 4, power: 4, ability: "layar", keyword: "layar", set: "Badai & Layar", rarity: "rare", glyph: "🚢", text: "Layar: +1 power for each adjacent lane holding your relic (max +2).", flavor: "It should not float. The nutmeg merchants stopped asking why." },
+
+  // ============================================================
+  // Set "Musim Badai" — the Monsoon Season relics (v6). Appended
+  // last, never inserted, so Deck Builder deck codes (catalogue
+  // indices) stay valid. Every keyword/ability below is one the
+  // engine already implements: badai, layar, shield, storm, draw.
+  // Playable catalogue: 64 -> 70 relics.
+  // ============================================================
+  { id: "petir-selat", name: "Strait Lightning", element: "ombak", cost: 3, power: 3, ability: "badai", keyword: "badai", set: "Musim Badai", rarity: "rare", glyph: "🌩️", text: "Badai: strike the strongest rival relic in this lane for 2 (empty lane: rival hero takes 1).", flavor: "It walks the strait on white legs, counting masts." },
+  { id: "layar-badai", name: "Gale-Rigged Schooner", element: "ombak", cost: 3, power: 3, ability: "layar", keyword: "layar", set: "Musim Badai", rarity: "rare", glyph: "🛥️", text: "Layar: +1 power for each adjacent lane holding your relic (max +2).", flavor: "Rigged for the worst week of the year. This is that week." },
+  { id: "bara-hujan", name: "Ember in the Rain", element: "api", cost: 2, power: 3, ability: "shield", set: "Musim Badai", rarity: "common", glyph: "☔", text: "Gain 3 shield.", flavor: "Hissing, steaming, and absolutely refusing to go out." },
+  { id: "penari-hujan", name: "Rain Dancer", element: "api", cost: 3, power: 4, ability: "storm", set: "Musim Badai", rarity: "rare", glyph: "🌧️", text: "Spin the tide; hit weakest rival lane for 1.", flavor: "She dances the downpour sideways, just to show it can be done." },
+  { id: "kanopi-badai", name: "Stormbreak Canopy", element: "daun", cost: 4, power: 5, ability: "shield", set: "Musim Badai", rarity: "epic", glyph: "🌴", text: "Gain 3 shield.", flavor: "The whole village stands under it when the sky falls down." },
+  { id: "mercusuar-badai", name: "Storm King's Lighthouse", element: "batu", cost: 5, power: 6, ability: "storm", set: "Musim Badai", rarity: "epic", glyph: "🔦", text: "Spin the tide; hit weakest rival lane for 1.", flavor: "Raja Badai built it to watch for challengers. It found you." },
 ];
 
 export const CARD_BY_ID = Object.fromEntries(CARDS.map((c) => [c.id, c]));

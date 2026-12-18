@@ -1,11 +1,14 @@
 // ARUS — Duel Relik Nusantara: entrypoint for the make.fun card game bounty.
 //
-// v5 keeps the Voyage of Tides roguelike draft run, the Leviathan Boss Raid
-// and the Relic Codex, and adds a telegraphed rival intent read, a
-// solver-backed Daily Puzzle, and Badai/Layar as real engine keywords over
-// 64 playable relic cards. The presentation is deliberately clean: the four
-// screenshots show, in order, the surge duel with big readable hand cards,
-// the boss raid, the voyage map, and the legendary codex shelf.
+// v6 keeps the Voyage of Tides roguelike draft run, the Leviathan Boss Raid,
+// the Relic Codex, the telegraphed rival intent read and the solver-backed
+// Daily Puzzle, and adds Monsoon Season — a 7-day storm run where daily
+// weather rewrites a duel rule for both sides, wins claim a passive relic
+// 1-from-3, and Day 7 is Raja Badai — over 70 playable relic cards (six new
+// Musim Badai relics included), with a visual refresh across every scene.
+// The presentation is deliberately clean: the four screenshots show, in
+// order, the surge duel with big readable hand cards, the boss raid, the
+// voyage map, and the Monsoon Season relic pick under Day 4 weather.
 //
 // What this file does, in plain terms: it stages the finished game into the
 // output directory the judges read, then seals a dossier describing exactly

@@ -169,7 +169,7 @@
   }
 
   /* ---------------- ribbon fitur di layar judul ---------------- */
-  const RIBBON_TEXT = '56 KARTU • DECK BUILDER • LADDER 10 RIVAL • DAILY • VERSUS';
+  const RIBBON_TEXT = '70 KARTU • MONSOON SEASON • DECK BUILDER • LADDER 10 RIVAL • DAILY • VERSUS';
   function mountRibbon(app) {
     // .title-strip hanya ada di layar judul (Campaign/Album juga punya
     // .logo + .tagline, ribbon tidak boleh ikut muncul di sana).
@@ -179,7 +179,7 @@
     const ribbon = document.createElement('div');
     ribbon.className = 'fx-ribbon';
     ribbon.setAttribute('role', 'note');
-    ribbon.setAttribute('aria-label', 'Fitur: 56 kartu, deck builder, ladder 10 rival, daily, versus');
+    ribbon.setAttribute('aria-label', 'Fitur: 70 kartu, monsoon season, deck builder, ladder 10 rival, daily, versus');
     ribbon.textContent = RIBBON_TEXT;
     anchor.insertAdjacentElement('afterend', ribbon);      // in-flow: tidak menutupi tombol
     return true;

@@ -285,3 +285,24 @@
   #app button.card, #app .hero-card, #app .mode-card { transition: none; }
   #app button.card:hover, #app .hero-card:hover, #app .mode-card:hover { transform: none; }
 }
+
+/* ---------- v6: kabut laut + gelombang cahaya surge ---------- */
+#fx-vignette {
+  background:
+    radial-gradient(120% 90% at 50% 42%, transparent 52%, rgba(2, 10, 20, .62) 100%),
+    linear-gradient(180deg, rgba(2,10,20,.30), transparent 16%, transparent 80%, rgba(2,10,20,.46)),
+    radial-gradient(90% 26% at 50% 104%, rgba(127,240,212,.20), transparent 70%);
+}
+#fx-atmosphere {
+  background:
+    conic-gradient(from 168deg at 50% -14%,
+      transparent 0deg, rgba(127,240,212,.14) 7deg, transparent 14deg,
+      transparent 22deg, rgba(255,209,102,.13) 30deg, transparent 38deg,
+      transparent 46deg, rgba(127,240,212,.10) 53deg, transparent 60deg),
+    radial-gradient(70% 34% at 50% 46%, rgba(255,209,102,.10), transparent 72%);
+}
+#fx-flash {
+  background:
+    radial-gradient(90% 70% at 50% 45%, rgba(255,209,102,.38), transparent 70%),
+    repeating-radial-gradient(ellipse 720px 300px at 50% 52%, transparent 0 54px, rgba(127,240,212,.16) 55px 58px);
+}

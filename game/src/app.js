@@ -426,7 +426,12 @@ h2.section{margin:8px 0 6px;font-size:.92rem}
 .debrief .tip{margin-top:8px;background:rgba(245,196,81,.12);border:1px solid rgba(245,196,81,.45);
  border-radius:10px;padding:8px 12px}
 @media(max-width:820px){.mode-grid{grid-template-columns:1fr 1fr}.hero-row{grid-template-columns:1fr}
- .tide-bar{flex-wrap:wrap}.game-card{width:96px}}
+ .tide-bar{flex-wrap:wrap}.game-card{width:96px}
+ /* Narrow phones: the nowrap tide pill (406px) used to force the
+    layout viewport wider than the device, and the fighter name/HP
+    column collapsed to one word per line. Let both wrap. */
+ .tide-dial{white-space:normal;max-width:100%;text-align:center;justify-content:center;flex-wrap:wrap}
+ .fighter-bar{gap:8px}.fighter-main{flex:1 1 160px}}
 /* v5 cover shot (?shot=battle): clean board, big readable cards.
    Shot-mode only — normal play keeps the compact layout above. */
 body.shot-battle #app{max-width:1256px;padding:10px 18px 8px}
@@ -882,7 +887,7 @@ function howToPanel() {
       surge too, so watch their board: breaking their third matching relic breaks the combo.</p>
       <p><b>Abilities</b> printed on each card trigger when played or when lanes clash — shields, surges,
       draws and strikes. Read the card: the relic always tells the truth.</p>
-      <p><b>🕯️ Keyword relics</b> (32 of the 64 relics): <b>⛓️ Rantai</b> +2 power while another
+      <p><b>🕯️ Keyword relics</b> (34 of the 70 relics): <b>⛓️ Rantai</b> +2 power while another
       Rantai shares its lane · <b>🫧 Gema</b> echoes the weakest other relic in its lane (max +4) ·
       <b>🕯️ Korban</b> destroys your weakest other relic and gains its power +1 · <b>🦀 Surut</b> +4
       at low water, while the tide is the element that beats it · <b>⛈️ Badai</b> lightning strikes
@@ -894,7 +899,8 @@ function howToPanel() {
       you change the board, so bait it, block it, or break the lane it wants.</p>
       <p><b>Modes:</b> sail the 5-captain Campaign, spar in a Quick Duel, ride the Daily Tide with today's
       shared seed, solve the <b>🧩 Daily Puzzle</b> (one perfect turn, graded against the true best
-      line), or pass the device in local Pass &amp; Play. Wins unlock captains, album cards and badges.</p>
+      line), pass the device in local Pass &amp; Play, or ride the 🌩️ <b>Monsoon Season</b> — a 7-day
+      storm run where weather rewrites a rule daily and Day 7 is Raja Badai. Wins unlock captains, album cards and badges.</p>
       <p><b>Keys:</b> 1–7 choose a card · Q / W / E play to a lane · Enter or Space ends the turn · Esc cancels.</p>
       <div class="controls"><button class="btn primary" data-action="close-how">Set sail!</button></div>
     </div>
@@ -961,6 +967,10 @@ function titleScreen() {
     <button type="button" class="mode-card" data-action="open-puzzle">
       <div class="mode-icon">🧩</div><div class="mode-name">Daily Puzzle</div>
       <div class="small">One perfect turn against today's shared board. Hit the damage target, chase ⭐⭐⭐, keep the streak alive.</div>
+    </button>
+    <button type="button" class="mode-card" data-action="open-monsoon">
+      <div class="mode-icon">🌩️</div><div class="mode-name">Monsoon Season</div>
+      <div class="small">Seven days of rising storm: weather rewrites a duel rule daily, wins claim a passive relic 1-from-3, HP carries over — and Day 7 is 👑 Raja Badai, the Storm King.</div>
     </button>
     <button type="button" class="mode-card" data-action="goto-album">
       <div class="mode-icon">📖</div><div class="mode-name">Relic Album</div>
@@ -1380,6 +1390,14 @@ function handleAction(action, el) {
         toast('🧩 The Daily Puzzle is still loading — try again in a breath.');
       }
       break;
+    case 'open-monsoon':
+      playSfx('click');
+      if (window.ARUS_MONSOON && typeof window.ARUS_MONSOON.open === 'function') {
+        window.ARUS_MONSOON.open();
+      } else {
+        toast('🌩️ The Monsoon Season is still loading — try again in a breath.');
+      }
+      break;
     case 'share-result':
       playSfx('click');
       shareResult();
@@ -1432,6 +1450,7 @@ document.addEventListener('keydown', (event) => {
   // must not play cards or end the turn behind it.
   if (document.querySelector(
     '#arus-db-overlay.open, #arus-voyage-root:not(.voy-hidden), ' +
+    '#arus-monsoon-root:not(.mon-hidden), ' +
     '.codex-overlay.is-open, .arl-overlay, .arl-detail, .arp-overlay, ' +
     '.s-modal-backdrop:not([hidden])')) return;
   // Let form controls and focused buttons keep their native Enter/Space

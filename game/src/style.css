@@ -1387,3 +1387,21 @@ body.reduced-motion .btn:hover { transform: none; }
   .btn { width: 100%; }
   .topbar .btn { width: auto; }
 }
+
+/* ================================================================
+   ARUS v6 — title/menu premium (scene di stage.css body::after)
+   ================================================================ */
+.hero-banner { border: 2px solid rgba(255,209,102,.55); border-radius: 26px;
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2256%22%20height%3D%2228%22%20viewBox%3D%220%200%2056%2028%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.16%22%20stroke-width%3D%222%22%3E%3Ccircle%20cx%3D%220%22%20cy%3D%2228%22%20r%3D%2226%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%2228%22%20r%3D%2218%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%2228%22%20r%3D%2210%22%2F%3E%3Ccircle%20cx%3D%2256%22%20cy%3D%2228%22%20r%3D%2226%22%2F%3E%3Ccircle%20cx%3D%2256%22%20cy%3D%2228%22%20r%3D%2218%22%2F%3E%3Ccircle%20cx%3D%2256%22%20cy%3D%2228%22%20r%3D%2210%22%2F%3E%3Ccircle%20cx%3D%2228%22%20cy%3D%220%22%20r%3D%2226%22%2F%3E%3Ccircle%20cx%3D%2228%22%20cy%3D%220%22%20r%3D%2218%22%2F%3E%3Ccircle%20cx%3D%2228%22%20cy%3D%220%22%20r%3D%2210%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"), linear-gradient(170deg, rgba(10,52,80,.88), rgba(4,26,43,.92));
+  box-shadow: 0 28px 60px rgba(0,0,0,.6), 0 0 40px rgba(45,212,191,.25), inset 0 1px 0 rgba(255,255,255,.2); }
+.logo { color: #ffe9a8;
+  text-shadow: 0 3px 0 #b45309, 0 8px 30px rgba(0,0,0,.8), 0 0 48px rgba(255,209,102,.6); }
+.mode-card, .hero-card { border-radius: 20px;
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2256%22%20height%3D%2228%22%20viewBox%3D%220%200%2056%2028%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.16%22%20stroke-width%3D%222%22%3E%3Ccircle%20cx%3D%220%22%20cy%3D%2228%22%20r%3D%2226%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%2228%22%20r%3D%2218%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%2228%22%20r%3D%2210%22%2F%3E%3Ccircle%20cx%3D%2256%22%20cy%3D%2228%22%20r%3D%2226%22%2F%3E%3Ccircle%20cx%3D%2256%22%20cy%3D%2228%22%20r%3D%2218%22%2F%3E%3Ccircle%20cx%3D%2256%22%20cy%3D%2228%22%20r%3D%2210%22%2F%3E%3Ccircle%20cx%3D%2228%22%20cy%3D%220%22%20r%3D%2226%22%2F%3E%3Ccircle%20cx%3D%2228%22%20cy%3D%220%22%20r%3D%2218%22%2F%3E%3Ccircle%20cx%3D%2228%22%20cy%3D%220%22%20r%3D%2210%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"), linear-gradient(170deg, rgba(16,66,102,.92), rgba(6,32,54,.95));
+  border: 2px solid rgba(127,240,212,.45);
+  box-shadow: 0 20px 40px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.2); }
+.mode-card:hover, .hero-card:hover { border-color: #ffd166;
+  box-shadow: 0 24px 46px rgba(0,0,0,.6), 0 0 30px rgba(255,209,102,.45); }
+.btn-primary, .btn.primary { border: 2.5px solid #fff3c4; font-weight: 900;
+  background: linear-gradient(180deg, #ffe9a8, #f5b942 55%, #d97706); color: #2b1503;
+  box-shadow: 0 0 32px rgba(255,209,102,.65), 0 14px 28px rgba(0,0,0,.5); }
