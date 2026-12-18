@@ -4,11 +4,16 @@
 [![rank](https://make.fun/badge/best-card-game-20261218-0000/dmonziee/best-card-game-20261218-0000/rank.svg)](https://make.fun/bounty/best-card-game-20261218-0000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-card-game-20261218-0000)
 [![reward](https://make.fun/badge/best-card-game-20261218-0000/dmonziee/best-card-game-20261218-0000/reward.svg)](https://make.fun/bounty/best-card-game-20261218-0000?utm_source=github&utm_medium=readme&utm_campaign=best-card-game-20261218-0000)
 
-**ARUS — Duel Relik Nusantara.** An original archipelago card battler: three lanes
-(Harbor, Reef, Lighthouse), a turning tide dial that empowers one element each
-round, 28 relic cards across Wave, Flame, Leaf and Stone, three heroes with
-passives, a five-captain campaign map, Quick Duel vs AI, a seeded Daily Tide,
-pass-and-play versus, a collectible album with badges, synthesized sound, and
+**ARUS — Duel Relik Nusantara.** An original archipelago row-battler card game:
+three lanes (Harbor, Reef, Lighthouse), a turning tide dial that empowers one
+element each round, **56 relic cards** across Wave, Flame, Leaf and Stone with
+keywords Surge, Shield, Pierce, Heal, Storm, Draw plus the Relik Dalam set —
+Chain, Echo, Sacrifice and Ebb — three heroes with passives, a five-captain
+campaign, a **10-rival ladder** from Bronze to Legend with a Hall of Fame, a
+full **deck builder** (filters, mana curve, deck codes, saved decks that deal
+into real duels), Quick Duel vs AI, a seeded Daily Tide with streak calendar,
+pass-and-play versus, a first-run tutorial, player statistics, a collectible
+album with badges, synthesized sound, ambient particle polish, and
 accessibility options (large text, colorblind patterns, reduced motion, mute).
 Keyboard and mouse, fully offline static files.
 

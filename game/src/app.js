@@ -841,6 +841,11 @@ function howToPanel() {
       surge too, so watch their board: breaking their third matching relic breaks the combo.</p>
       <p><b>Abilities</b> printed on each card trigger when played or when lanes clash — shields, surges,
       draws and strikes. Read the card: the relic always tells the truth.</p>
+      <p><b>🕯️ Relik Dalam keywords</b> (24 of the 56 relics): <b>⛓️ Rantai</b> +2 power while another
+      Rantai shares its lane · <b>🫧 Gema</b> echoes the weakest other relic in its lane (max +4) ·
+      <b>🕯️ Korban</b> destroys your weakest other relic and gains its power +1 · <b>🦀 Surut</b> +4
+      at low water, while the tide is the element that beats it. Build around them in the
+      <b>🂠 Deck Builder</b>, and climb the <b>🏆 Ladder of 10 rivals</b> from Bronze to Legend.</p>
       <p><b>Modes:</b> sail the 5-captain Campaign, spar in a Quick Duel, ride the Daily Tide with today's
       shared seed, or pass the device in local Pass &amp; Play. Wins unlock captains, album cards and badges.</p>
       <p><b>Keys:</b> 1–7 choose a card · Q / W / E play to a lane · Enter or Space ends the turn · Esc cancels.</p>

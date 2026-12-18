@@ -109,6 +109,38 @@ function checkWinner(state) {
     state.winner === "player" ? "Victory! The current is yours." : "Defeat. The tide takes this one.");
 }
 
+// Deck Builder integration (game/src/deckbuilder.js): a saved 20-card
+// deck in localStorage becomes the player's deck in the next duel.
+// Guarded so the engine stays pure under Node / in tests; an explicit
+// options.deckIds (array of 20 known card ids) wins over storage.
+export const SAVED_DECK_KEY = "arus-deck-builder-v1";
+
+export function validDeckIds(ids) {
+  if (!Array.isArray(ids) || ids.length !== 20) return null;
+  // Mirror the Deck Builder's legality rules (max 3 copies, Legendary
+  // max 1) so a hand-edited/corrupt saved deck cannot smuggle in e.g.
+  // twenty copies of one legendary.
+  const counts = {};
+  for (const id of ids) {
+    const card = CARD_BY_ID[id];
+    if (!card) return null;
+    counts[id] = (counts[id] || 0) + 1;
+    if (counts[id] > (card.rarity === "legendary" ? 1 : 3)) return null;
+  }
+  return ids.slice();
+}
+
+function savedDeckIds() {
+  try {
+    const raw = globalThis.localStorage && globalThis.localStorage.getItem(SAVED_DECK_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return validDeckIds(Array.isArray(parsed) ? parsed : parsed && parsed.deck);
+  } catch {
+    return null;
+  }
+}
+
 export function createMatch(options = {}) {
   const opts = options && typeof options === "object" ? options : {};
   const seed = Number.isFinite(opts.seed) ? Math.floor(opts.seed) : 1;
@@ -130,8 +162,10 @@ export function createMatch(options = {}) {
     enemy: makeSide(Math.max(10, enemyHp)),
     nextUid: 1,
   };
-  state.player.deck = shuffle(state, STARTER_DECK);
+  const customDeck = validDeckIds(opts.deckIds) || savedDeckIds();
+  state.player.deck = shuffle(state, customDeck || STARTER_DECK);
   state.enemy.deck = shuffle(state, captainDeck(captain.id));
+  if (customDeck) log(state, "🂠 Your Deck Builder deck sails with you.");
   drawCards(state, "player", START_HAND);
   drawCards(state, "enemy", START_HAND);
   log(state, `Duel vs ${captain.name}, ${captain.title}. Tide: ${ELEMENTS[tideElement(state)].label}.`);
@@ -167,11 +201,54 @@ export function surgeBonus(state, side, lane) {
   return holds ? SURGE_BONUS : 0;
 }
 
+// ---- Relik Dalam keywords ----
+// RANTAI: +2 per Rantai relic while 2+ Rantai share a lane.
+// GEMA:   +weakest other own relic's power in the lane, capped at +4.
+// KORBAN: on play (see applyAbility) — destroys your weakest other
+//         relic anywhere and permanently gains its power +1.
+// SURUT:  +4 at "low water" — while the tide element is the one that
+//         beats this relic's element (the opposite of its +2 high tide).
+export const RANTAI_BONUS = 2;
+export const GEMA_CAP = 4;
+export const SURUT_BONUS = 4;
+const KEYWORD_KEYS = ["rantai", "gema", "korban", "surut"];
+
+export function keywordOf(card) {
+  if (!card) return null;
+  if (KEYWORD_KEYS.includes(card.keyword)) return card.keyword;
+  if (KEYWORD_KEYS.includes(card.ability)) return card.ability;
+  return null;
+}
+
+// Dynamic keyword bonus of one lane entry (Korban is permanent power,
+// applied on play, so it contributes 0 here).
+export function keywordBonus(state, side, lane, entry) {
+  if (!state || !state[side] || !Array.isArray(state[side].lanes) || !entry) return 0;
+  const entries = state[side].lanes[lane] || [];
+  const card = CARD_BY_ID[entry.cardId];
+  const keyword = keywordOf(card);
+  if (!keyword) return 0;
+  if (keyword === "rantai") {
+    const chained = entries.filter((e) => keywordOf(CARD_BY_ID[e.cardId]) === "rantai").length;
+    return chained >= 2 ? RANTAI_BONUS : 0;
+  }
+  if (keyword === "gema") {
+    const others = entries.filter((e) => e !== entry);
+    if (!others.length) return 0;
+    return Math.min(GEMA_CAP, Math.min(...others.map((e) => e.power)));
+  }
+  if (keyword === "surut") {
+    const tide = tideElement(state);
+    return ELEMENTS[tide] && ELEMENTS[tide].beats === card.element ? SURUT_BONUS : 0;
+  }
+  return 0;
+}
+
 // Effective power of one lane: printed (decayed) power + tide bonus (+2
 // for cards matching the current tide) + beats bonus (+1 when a card's
 // element beats the strongest rival card's element in that lane) +
-// Archipelago Surge (+3, see above) + the Tide Captain hero passive
-// for the player's Ombak cards.
+// Archipelago Surge (+3, see above) + Relik Dalam keyword bonuses +
+// the Tide Captain hero passive for the player's Ombak cards.
 export function lanePower(state, side, lane) {
   if (!state || !state[side] || !Array.isArray(state[side].lanes)) return 0;
   if (!Number.isInteger(lane) || lane < 0 || lane >= LANES) return 0;
@@ -192,11 +269,12 @@ export function lanePower(state, side, lane) {
     if (card.element === tide) total += 2;
     if (rivalElement && ELEMENTS[card.element] && ELEMENTS[card.element].beats === rivalElement) total += 1;
     if (side === "player" && state.heroId === "nakhoda" && card.element === "ombak") total += 1;
+    total += keywordBonus(state, side, lane, entry);
   }
   return total + surgeBonus(state, side, lane);
 }
 
-function applyAbility(state, side, card) {
+function applyAbility(state, side, card, lane, playedUid) {
   const me = state[side];
   const rivalSide = side === "player" ? "enemy" : "player";
   const rival = state[rivalSide];
@@ -246,6 +324,50 @@ function applyAbility(state, side, card) {
       drawCards(state, side, 1);
       log(state, `${who} draw a card.`);
       break;
+    case "korban": {
+      // Sacrifice your weakest OTHER relic anywhere on your board;
+      // this relic permanently gains its power +1.
+      let victim = null, victimLane = -1;
+      for (let l = 0; l < LANES; l++) {
+        for (const entry of me.lanes[l]) {
+          if (String(entry.uid) === String(playedUid)) continue;
+          if (!victim || entry.power < victim.power) { victim = entry; victimLane = l; }
+        }
+      }
+      const self = (me.lanes[lane] || []).find((e) => String(e.uid) === String(playedUid));
+      if (victim && self) {
+        const victimCard = CARD_BY_ID[victim.cardId];
+        me.lanes[victimLane] = me.lanes[victimLane].filter((e) => e.uid !== victim.uid);
+        self.power += victim.power + 1;
+        log(state, `🕯️ Korban! ${who} sacrifice ${victimCard ? victimCard.name : "a relic"} (lane ${victimLane + 1}) — ${card.name} grows to ${self.power} power.`);
+      } else {
+        log(state, `🕯️ Korban finds no offering — ${card.name} stands alone.`);
+      }
+      break;
+    }
+    case "rantai": {
+      const chained = (me.lanes[lane] || []).filter((e) => keywordOf(CARD_BY_ID[e.cardId]) === "rantai").length;
+      log(state, chained >= 2
+        ? `⛓️ Rantai linked in lane ${lane + 1} — each Rantai relic gains +${RANTAI_BONUS} power.`
+        : `⛓️ Rantai waits for a partner in lane ${lane + 1}.`);
+      break;
+    }
+    case "gema": {
+      const self = (me.lanes[lane] || []).find((e) => String(e.uid) === String(playedUid));
+      const bonus = self ? keywordBonus(state, side, lane, self) : 0;
+      log(state, bonus > 0
+        ? `🫧 Gema echoes the weakest relic in lane ${lane + 1} for +${bonus} power.`
+        : `🫧 Gema hears only silence in lane ${lane + 1} — it needs a lane-mate.`);
+      break;
+    }
+    case "surut": {
+      const self = (me.lanes[lane] || []).find((e) => String(e.uid) === String(playedUid));
+      const bonus = self ? keywordBonus(state, side, lane, self) : 0;
+      log(state, bonus > 0
+        ? `🦀 Surut! Low water — ${card.name} gains +${bonus} power.`
+        : `🦀 ${card.name} waits for low water (tide: ${ELEMENTS[tideElement(state)].label}).`);
+      break;
+    }
     default:
       break; // "none": pure lane power
   }
@@ -275,7 +397,7 @@ export function playCard(state, side, uid, lane) {
     const el = ELEMENTS[card.element];
     log(state, `🌊 Archipelago Surge! ${side === "player" ? "Your" : "Rival"} ${el.glyph} ${el.label} relics resonate — lanes holding ${el.label.split(" ")[0]} gain +${SURGE_BONUS} power.`);
   }
-  applyAbility(state, side, card);
+  applyAbility(state, side, card, lane, playedUid);
   checkWinner(state);
   return { ok: true };
 }
@@ -356,6 +478,23 @@ function scorePlay(state, card, lane) {
   }
   const abilityValue = { surge: 1.2, shield: 1.4, pierce: 2.2, heal: state.enemy.hp <= state.enemy.maxHp - 3 ? 1.8 : 0.4, storm: 1.6, draw: 1.5, none: 0 };
   score += abilityValue[card.ability] || 0;
+  // Relik Dalam keyword awareness, mirroring lanePower's bonuses so
+  // captains chain, echo, sacrifice and time the ebb like a player.
+  const keyword = keywordOf(card);
+  const ownLane = state.enemy.lanes[lane];
+  if (keyword === "rantai") {
+    const partners = ownLane.filter((e) => keywordOf(CARD_BY_ID[e.cardId]) === "rantai").length;
+    score += partners >= 1 ? RANTAI_BONUS * 2 : 0.4; // lights up both relics
+  } else if (keyword === "gema") {
+    score += ownLane.length ? Math.min(GEMA_CAP, Math.min(...ownLane.map((e) => e.power))) : -0.8;
+  } else if (keyword === "korban") {
+    const board = state.enemy.lanes.flat();
+    // Converts the weakest relic (often decayed to 1) into +1 net and
+    // concentrates power; pointless with an empty board.
+    score += board.length ? 1.6 : -1.2;
+  } else if (keyword === "surut") {
+    score += ELEMENTS[tide] && ELEMENTS[tide].beats === card.element ? SURUT_BONUS : 0.2;
+  }
   // Archipelago Surge awareness: completing a 3-of-an-element board is
   // worth the +3 it switches on; extending a surge into a fresh lane
   // switches +3 on there too. (The bonus itself is symmetric — the

@@ -86,17 +86,40 @@ export function defaultMeta() {
 // berikutnya tidak membuat simpanan lama rusak.
 function normalizeMeta(raw) {
   const base = defaultMeta();
-  if (!raw || typeof raw !== 'object') return base;
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return base;
   const merged = { ...base, ...raw };
-  merged.settings = { ...base.settings, ...(raw.settings || {}) };
+  // Angka korup (string/NaN/negatif dari localStorage yang diutak-atik)
+  // tidak boleh meracuni statistik jadi NaN selamanya.
+  const count = (v, fallback = 0) =>
+    Number.isFinite(v) ? Math.max(0, Math.trunc(v)) : fallback;
+  for (const key of ['wins', 'losses', 'plays', 'streak', 'lossStreak', 'dailyWins', 'campaignWins']) {
+    merged[key] = count(merged[key]);
+  }
+  merged.plays = Math.max(merged.plays, merged.wins + merged.losses);
+  const rawSettings = raw.settings && typeof raw.settings === 'object' && !Array.isArray(raw.settings)
+    ? raw.settings : {};
+  merged.settings = { ...base.settings };
+  for (const key of Object.keys(base.settings)) {
+    if (typeof rawSettings[key] === 'boolean') merged.settings[key] = rawSettings[key];
+  }
   // Salin semua array supaya meta hasil normalisasi tidak berbagi
   // referensi dengan input — recordResult tidak boleh mengubah meta lama.
-  merged.collection = Array.isArray(merged.collection) && merged.collection.length > 0
-    ? [...merged.collection]
-    : base.collection;
-  merged.badges = Array.isArray(merged.badges) ? [...merged.badges] : [];
-  merged.captainsBeaten = Array.isArray(merged.captainsBeaten) ? [...merged.captainsBeaten] : [];
-  merged.unlockedCaptains = Math.max(1, Math.min(CAMPAIGN_STOPS.length, merged.unlockedCaptains || 1));
+  // Isi array juga disaring ke id yang benar-benar dikenal.
+  const knownCards = new Set((CARDS || []).map((c) => c.id));
+  const collection = Array.isArray(merged.collection)
+    ? [...new Set(merged.collection.filter((id) => knownCards.has(id)))]
+    : [];
+  merged.collection = collection.length > 0 ? collection : base.collection;
+  const knownBadges = new Set(BADGES.map((b) => b.id));
+  merged.badges = Array.isArray(merged.badges)
+    ? [...new Set(merged.badges.filter((id) => knownBadges.has(id)))]
+    : [];
+  merged.captainsBeaten = Array.isArray(merged.captainsBeaten)
+    ? [...new Set(merged.captainsBeaten.filter(
+        (n) => Number.isInteger(n) && n >= 0 && n < CAMPAIGN_STOPS.length))]
+    : [];
+  merged.unlockedCaptains = Math.max(1, Math.min(
+    CAMPAIGN_STOPS.length, count(merged.unlockedCaptains, 1) || 1));
   return merged;
 }
 
