@@ -5,7 +5,11 @@
 .s-vignette { position: absolute; inset: 0; background:
   radial-gradient(ellipse 90% 70% at 50% 46%, rgba(255,196,64,.10), rgba(255,196,64,0) 55%),
   radial-gradient(ellipse 120% 105% at 50% 50%, transparent 58%, rgba(2,18,32,.55)); }
-.s-lanes { position: absolute; inset: 12% 4% 10%; display: flex; gap: 2%; }
+.s-lanes { position: absolute; inset: 16% 3% 30%; display: flex; gap: 2%; }
+/* v5 shot hygiene: no side docks or entry buttons in any staged shot. */
+body.arus-stage-shot-battle .arl-dock, body.arus-stage-shot-other .arl-dock,
+body.arus-stage-shot-battle #arus-db-open, body.arus-stage-shot-other #arus-db-open {
+  display: none !important; }
 .s-lane-glow { flex: 1; border-radius: 24px;
   background: linear-gradient(180deg, transparent, rgba(45,212,191,.13) 30%,
     rgba(251,191,36,.13) 70%, transparent);

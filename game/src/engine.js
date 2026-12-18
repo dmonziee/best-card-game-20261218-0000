@@ -211,7 +211,15 @@ export function surgeBonus(state, side, lane) {
 export const RANTAI_BONUS = 2;
 export const GEMA_CAP = 4;
 export const SURUT_BONUS = 4;
-const KEYWORD_KEYS = ["rantai", "gema", "korban", "surut"];
+// ---- Badai & Layar keywords ----
+// BADAI: on play (see applyAbility) — lightning strikes the strongest
+// rival relic in its lane for BADAI_STRIKE power; an empty lane means
+// the rival hero takes 1 instead, so it is never a dead play.
+// LAYAR: +LAYAR_BONUS power per adjacent lane holding your relic
+// (max +2 in the middle lane) — rewards spreading across the board.
+export const BADAI_STRIKE = 2;
+export const LAYAR_BONUS = 1;
+const KEYWORD_KEYS = ["rantai", "gema", "korban", "surut", "badai", "layar"];
 
 export function keywordOf(card) {
   if (!card) return null;
@@ -241,7 +249,16 @@ export function keywordBonus(state, side, lane, entry) {
     const tide = tideElement(state);
     return ELEMENTS[tide] && ELEMENTS[tide].beats === card.element ? SURUT_BONUS : 0;
   }
-  return 0;
+  if (keyword === "layar") {
+    // Sails catch wind from neighbouring lanes: +1 per adjacent lane
+    // that holds at least one of your relics (edge lanes max +1).
+    let bonus = 0;
+    for (const adj of [lane - 1, lane + 1]) {
+      if (adj >= 0 && adj < LANES && (state[side].lanes[adj] || []).length) bonus += LAYAR_BONUS;
+    }
+    return bonus;
+  }
+  return 0; // badai/korban resolve on play, not as standing power
 }
 
 // Effective power of one lane: printed (decayed) power + tide bonus (+2
@@ -366,6 +383,34 @@ function applyAbility(state, side, card, lane, playedUid) {
       log(state, bonus > 0
         ? `🦀 Surut! Low water — ${card.name} gains +${bonus} power.`
         : `🦀 ${card.name} waits for low water (tide: ${ELEMENTS[tideElement(state)].label}).`);
+      break;
+    }
+    case "badai": {
+      // Monsoon lightning: crack the strongest rival relic in this
+      // lane; with nobody to strike, the bolt finds the rival hero.
+      const targets = rival.lanes[lane] || [];
+      if (targets.length) {
+        const victim = targets.reduce((a, b) => (b.power > a.power ? b : a));
+        const victimCard = CARD_BY_ID[victim.cardId];
+        victim.power -= BADAI_STRIKE;
+        if (victim.power <= 0) {
+          rival.lanes[lane] = targets.filter((c) => c.uid !== victim.uid);
+          log(state, `⛈️ Badai! Lightning from ${card.name} shatters ${victimCard ? victimCard.name : "a relic"} in lane ${lane + 1}.`);
+        } else {
+          log(state, `⛈️ Badai! Lightning from ${card.name} strikes ${victimCard ? victimCard.name : "a relic"} in lane ${lane + 1} for ${BADAI_STRIKE}.`);
+        }
+      } else {
+        rival.hp -= 1;
+        log(state, `⛈️ Badai! No relic in lane ${lane + 1} — lightning from ${card.name} hits ${rivalSide === "player" ? "your" : "the rival"} hero for 1.`);
+      }
+      break;
+    }
+    case "layar": {
+      const self = (me.lanes[lane] || []).find((e) => String(e.uid) === String(playedUid));
+      const bonus = self ? keywordBonus(state, side, lane, self) : 0;
+      log(state, bonus > 0
+        ? `⛵ Layar catches the wind — ${card.name} gains +${bonus} power from neighbouring lanes.`
+        : `⛵ ${card.name} waits for wind — hold a neighbouring lane to fill its sail.`);
       break;
     }
     default:
@@ -494,6 +539,23 @@ function scorePlay(state, card, lane) {
     score += board.length ? 1.6 : -1.2;
   } else if (keyword === "surut") {
     score += ELEMENTS[tide] && ELEMENTS[tide].beats === card.element ? SURUT_BONUS : 0.2;
+  } else if (keyword === "badai") {
+    // Lightning value: removing 2 rival power (or a whole relic)
+    // swings the lane twice over; an empty lane still pings the hero.
+    const targets = state.player.lanes[lane];
+    if (targets.length) {
+      const strongest = Math.max(...targets.map((e) => e.power));
+      score += Math.min(BADAI_STRIKE, strongest) * 1.4 + (strongest <= BADAI_STRIKE ? 1.2 : 0);
+    } else {
+      score += 1.1; // 1 direct damage, and claims an open lane
+    }
+  } else if (keyword === "layar") {
+    // Sails want neighbours: value the standing bonus it would get.
+    let neighbours = 0;
+    for (const adj of [lane - 1, lane + 1]) {
+      if (adj >= 0 && adj < LANES && state.enemy.lanes[adj].length) neighbours += 1;
+    }
+    score += neighbours * LAYAR_BONUS * 1.3;
   }
   // Archipelago Surge awareness: completing a 3-of-an-element board is
   // worth the +3 it switches on; extending a surge into a fresh lane
@@ -548,4 +610,95 @@ export function aiTakeTurn(state) {
   }
   if (state.phase === "play") endTurn(state); // combat + next round
   return { ok: true, played };
+}
+
+// ---- Rival Intent telegraph ----
+// What the captain is *likely* to open with next turn, read from the
+// same scorePlay brain aiTakeTurn uses — so the telegraph is honest:
+// it is the AI's current best play, re-evaluated as the board changes.
+// Pure and read-only: no mutation, no RNG stream consumed, so showing
+// intent can never change the duel it describes. The exact card stays
+// hidden (lane + element + threat only); easy/normal captains may
+// hesitate into a sub-optimal pick, and from round 2 they draw a card
+// the telegraph cannot see — `confidence` says how much to trust it.
+// Returns null when there is nothing to telegraph (not your turn,
+// match over, versus), or { kind: "hold", ... } when the captain has
+// no worthwhile play with next turn's energy.
+export function rivalIntent(state) {
+  if (!state || state.phase !== "play" || state.activeSide !== "player") return null;
+  if (!state.enemy || !state.player || !Array.isArray(state.enemy.hand)) return null;
+  const turn = Number.isInteger(state.turn) && state.turn > 0 ? state.turn : 1;
+  // Energy the captain will actually have when their turn starts
+  // (mirrors the refill in endTurn's player -> enemy hand-over).
+  const energy = Math.min(MAX_ENERGY, START_ENERGY + turn - 1);
+  const confidence = state.difficulty === "hard" ? "certain"
+    : state.difficulty === "easy" ? "uncertain" : "likely";
+
+  let best = null;
+  for (const held of state.enemy.hand) {
+    const card = CARD_BY_ID[held.cardId];
+    if (!card || card.cost > energy) continue;
+    for (let lane = 0; lane < LANES; lane++) {
+      if ((state.enemy.lanes[lane] || []).length >= LANE_CAPACITY) continue;
+      const score = scorePlay(state, card, lane);
+      if (Number.isFinite(score) && (!best || score > best.score)) {
+        best = { card, lane, score };
+      }
+    }
+  }
+  if (!best || best.score <= 0.2) {
+    return { kind: "hold", lane: -1, element: null, cost: 0, threat: 0,
+      swing: 0, flipsLane: false, lethal: false, energy, confidence };
+  }
+
+  const { card, lane } = best;
+  const diffNow = lanePower(state, "enemy", lane) - lanePower(state, "player", lane);
+  // Projected lane diff after the play: printed power + tide/beats
+  // bonuses + keyword standing bonus + a Surge the play would switch on.
+  let contribution = card.power;
+  if (card.element === tideElement(state)) contribution += 2;
+  const rivalCards = state.player.lanes[lane] || [];
+  if (rivalCards.length) {
+    const strongest = rivalCards.reduce((a, b) => (b.power > a.power ? b : a));
+    const rivalCard = CARD_BY_ID[strongest.cardId];
+    if (rivalCard && ELEMENTS[card.element].beats === rivalCard.element) contribution += 1;
+  }
+  const keyword = keywordOf(card);
+  if (keyword === "layar") {
+    for (const adj of [lane - 1, lane + 1]) {
+      if (adj >= 0 && adj < LANES && (state.enemy.lanes[adj] || []).length) contribution += LAYAR_BONUS;
+    }
+  } else if (keyword === "surut" && ELEMENTS[tideElement(state)].beats === card.element) {
+    contribution += SURUT_BONUS;
+  } else if (keyword === "rantai"
+    && (state.enemy.lanes[lane] || []).some((e) => keywordOf(CARD_BY_ID[e.cardId]) === "rantai")) {
+    contribution += RANTAI_BONUS * 2; // lights up both Rantai relics
+  }
+  const boardCount = state.enemy.lanes.flat()
+    .filter((entry) => (CARD_BY_ID[entry.cardId] || {}).element === card.element).length;
+  if (boardCount === SURGE_THRESHOLD - 1) contribution += SURGE_BONUS;
+  const swing = diffNow + contribution;
+
+  const kind = card.ability === "pierce" ? "pierce"
+    : card.ability === "shield" || card.ability === "heal" ? "guard"
+    : card.ability === "surge" || card.ability === "draw" ? "tempo"
+    : keyword === "badai" || card.ability === "storm" ? "storm"
+    : "strike";
+  const directDamage = card.ability === "pierce" ? 2
+    : keyword === "badai" && !rivalCards.length ? 1 : 0;
+  const lethal = directDamage >= state.player.hp
+    || (swing > 0 && swing - (state.player.shield || 0) >= state.player.hp);
+
+  return {
+    kind,
+    lane,
+    element: card.element,
+    cost: card.cost,
+    threat: contribution,
+    swing,
+    flipsLane: diffNow <= 0 && swing > 0,
+    lethal,
+    energy,
+    confidence,
+  };
 }

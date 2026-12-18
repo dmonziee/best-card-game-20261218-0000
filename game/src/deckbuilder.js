@@ -1,7 +1,7 @@
 // ARUS — Deck Builder (self-mounting overlay, no app.js changes needed).
 //
 // A floating "Deck Builder" button is injected into <body>; opening it
-// shows a full-screen builder over the game: all 56 relics with
+// shows a full-screen builder over the game: all 64 relics with
 // rarity / keyword / element / set filters + search, click to add,
 // a live mana curve, validation, random/reset, a shareable deck code,
 // and saving to localStorage. engine.js reads the saved deck
@@ -18,12 +18,14 @@ export const MAX_COPIES = 3;
 export const LEGENDARY_MAX = 1;
 export const SAVED_DECK_KEY = "arus-deck-builder-v1";
 const DRAFT_KEY = "arus-deck-builder-draft-v1";
-const KEYWORDS = ["rantai", "gema", "korban", "surut"];
+const KEYWORDS = ["rantai", "gema", "korban", "surut", "badai", "layar"];
 const KEYWORD_LABEL = {
   rantai: "⛓️ Rantai — +2 bila ada Rantai lain di lane yang sama",
   gema: "🫧 Gema — salin kekuatan relic terlemah lain di lane (maks +4)",
   korban: "🕯️ Korban — hancurkan relic sendiri terlemah, ambil kekuatannya +1",
   surut: "🦀 Surut — +4 saat air surut (pasang elemen yang mengalahkan elemen kartu)",
+  badai: "⛈️ Badai — petir menghantam relic rival terkuat di lane (2), lane kosong: hero rival kena 1",
+  layar: "⛵ Layar — +1 power per lane tetangga yang berisi relic-mu (maks +2)",
 };
 
 const cardById = new Map(CARDS.map((c) => [c.id, c]));
@@ -78,7 +80,7 @@ export function validateDeck(ids) {
   }
   if (avgCost > 3.4) warnings.push(`Rata-rata biaya ${avgCost.toFixed(1)} — deck ini lambat panas.`);
   if (known.length === DECK_SIZE && !known.some((id) => keywordOfCard(cardById.get(id)))) {
-    warnings.push("Tidak ada kartu keyword Relik Dalam (Rantai/Gema/Korban/Surut).");
+    warnings.push("Tidak ada kartu keyword (Rantai/Gema/Korban/Surut/Badai/Layar).");
   }
   const elements = new Set(known.map((id) => cardById.get(id).element));
   if (known.length === DECK_SIZE && elements.size === 1) {
@@ -174,7 +176,8 @@ function storageGet(key) {
 
 function storageSet(key, value) {
   try {
-    globalThis.localStorage && globalThis.localStorage.setItem(key, JSON.stringify(value));
+    if (!globalThis.localStorage) return false;
+    globalThis.localStorage.setItem(key, JSON.stringify(value));
     return true;
   } catch {
     return false;
@@ -182,14 +185,14 @@ function storageSet(key, value) {
 }
 
 const CSS = `
-#arus-db-open{position:fixed;right:16px;bottom:16px;z-index:9000;border:1px solid #f5c451;
+#arus-db-open{position:fixed;right:16px;bottom:76px;z-index:9000;border:1px solid #f5c451;
  background:linear-gradient(160deg,#0b2a44,#071a2e);color:#ffe9b0;border-radius:999px;
  padding:11px 18px;font:700 15px/1.1 system-ui,sans-serif;cursor:pointer;
  box-shadow:0 6px 24px rgba(0,0,0,.55),0 0 0 1px rgba(245,196,81,.25),0 0 18px rgba(27,154,170,.35);
  transition:transform .15s ease,box-shadow .15s ease}
 #arus-db-open:hover{transform:translateY(-2px) scale(1.03);
  box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 26px rgba(245,196,81,.45)}
-@media(max-width:640px){#arus-db-open{right:8px;bottom:10px;padding:8px 13px;font-size:13px;opacity:.94}}
+@media(max-width:640px){#arus-db-open{right:8px;bottom:68px;padding:8px 13px;font-size:13px;opacity:.94}}
 #arus-db-overlay{position:fixed;inset:0;z-index:9500;display:none;overflow:auto;
  background:radial-gradient(1100px 600px at 50% -10%,#14486e 0%,#071a2e 55%,#04101e 100%);
  color:#eaf4ff;font:15px/1.45 system-ui,sans-serif}
@@ -362,9 +365,20 @@ function mount() {
   const draft = storageGet(DRAFT_KEY);
   let deck = [];
   let deckSource = "starter";
-  if (saved && validateDeck(saved.deck).ok) { deck = saved.deck.slice(); deckSource = "tersimpan"; }
+  // Engine accepts both {deck:[...]} and a bare [...] saved deck;
+  // mirror that here so builder and engine never disagree.
+  const savedIds = Array.isArray(saved) ? saved : saved && saved.deck;
+  if (savedIds && validateDeck(savedIds).ok) { deck = savedIds.slice(); deckSource = "tersimpan"; }
   else if (draft && Array.isArray(draft.deck) && draft.deck.every((id) => cardById.has(id))) {
-    deck = draft.deck.slice(0, DECK_SIZE); deckSource = "draf terakhir";
+    // Clamp copy counts too: a corrupt draft of 20 legendaries must
+    // not load as a (displayed) deck the rules would never allow.
+    const seen = new Map();
+    deck = draft.deck.filter((id) => {
+      const n = (seen.get(id) || 0) + 1;
+      seen.set(id, n);
+      return n <= maxCopies(cardById.get(id));
+    }).slice(0, DECK_SIZE);
+    deckSource = "draf terakhir";
   } else deck = STARTER_DECK.slice();
 
   const counts = () => {

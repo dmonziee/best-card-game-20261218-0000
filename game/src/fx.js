@@ -221,7 +221,7 @@
 
       // Battle: deal saat masuk; kartu baru (draw) ikut meluncur
       const onBattle = !!app.querySelector('.battle, .lanes, .hand');
-      const hand = app.querySelectorAll('.hand .card');
+      const hand = app.querySelectorAll('.hand .game-card');
       if (onBattle && !state.battle) {
         deal([...hand]);
         state.surgeCount = app.querySelectorAll('.surge-chip:not(.foe-surge)').length;

@@ -16,27 +16,27 @@
   var KEYWORDS = {
     RANTAI: {
       id: 'RANTAI', en: 'Chain', icon: '⛓',
-      text: 'Chain — When this card is played, it links to the ally beside it: both gain +1/+1 while the chain holds.'
+      text: 'Chain — +2 power while another Rantai relic shares its lane.'
     },
     GEMA: {
       id: 'GEMA', en: 'Echo', icon: '🔔',
-      text: 'Echo — When this card leaves play, its voice returns: summon a 1/1 Echo of it in the same lane.'
+      text: 'Echo — Gains power equal to the weakest other relic in its lane (max +4).'
     },
     KORBAN: {
       id: 'KORBAN', en: 'Sacrifice', icon: '🕯',
-      text: 'Sacrifice — You may destroy this card on your turn to gain its cost in Arus energy and draw a card.'
+      text: 'Sacrifice — On play, destroy your weakest other relic; this gains its power +1.'
     },
     SURUT: {
       id: 'SURUT', en: 'Ebb', icon: '🌊',
-      text: 'Ebb — At the end of your turn the tide pulls back: this card heals 1 and the enemy opposite loses 1 attack.'
+      text: 'Ebb — +4 power at low water, while the tide is the element that beats this relic.'
     },
     BADAI: {
       id: 'BADAI', en: 'Storm', icon: '⛈',
-      text: 'Storm — NEW in v4. When played, lightning strikes a random enemy in this lane for damage equal to this card\u2019s attack. No target is safe from the monsoon.'
+      text: 'Monsoon — On play, lightning strikes the strongest rival relic in this lane for 2; if the lane is empty, the rival hero takes 1.'
     },
     LAYAR: {
       id: 'LAYAR', en: 'Sail', icon: '⛵',
-      text: 'Sail — NEW in v4. This card rides the wind: it may attack any lane, or move to an adjacent lane instead of attacking.'
+      text: 'Sail — +1 power for each adjacent lane holding one of your relics (max +2). Positioning is power.'
     }
   };
 
@@ -428,8 +428,8 @@
     overlay.appendChild(gridEl);
 
     var foot = el('footer', 'codex-foot',
-      '⛈ BADAI strikes a random enemy in its lane when played · ' +
-      '⛵ LAYAR attacks any lane or sails to the next one · ' +
+      '⛈ BADAI lightning strikes the strongest rival relic in its lane · ' +
+      '⛵ LAYAR gains power from neighbouring lanes you hold · ' +
       'Foil shimmer marks EPIC and LEGENDARY relics.');
     overlay.appendChild(foot);
     return overlay;
@@ -510,22 +510,21 @@
     ensureStylesheet();
     var shotParam = new URLSearchParams(window.location.search).get('shot');
     if (shotParam) { /* screenshot staging: no entry button polluting any shot */ }
-    else if (!mountEntry()) {
-      /* Title screen may render after us — watch briefly, then fall back. */
-      var tries = 0;
-      var timer = setInterval(function () {
-        tries++;
-        if (mountEntry() || tries >= 10) {
-          clearInterval(timer);
-          if (!entryBtn || !document.body.contains(entryBtn)) mountFallback();
-        }
-      }, 300);
+    else {
+      mountEntry();
+      /* The host app re-renders #app via innerHTML on every screen
+         change, which wipes the entry button we appended inside it.
+         Keep watching: whenever the title screen is back and the
+         button is gone, re-mount it (mountEntry no-ops otherwise,
+         and only mounts on a visible ARUS title, never in battle). */
       if (window.MutationObserver) {
+        var queued = false;
         var obs = new MutationObserver(function () {
-          if (mountEntry()) obs.disconnect();
+          if (queued) return;
+          queued = true;
+          requestAnimationFrame(function () { queued = false; mountEntry(); });
         });
         obs.observe(document.body, { childList: true, subtree: true });
-        setTimeout(function () { obs.disconnect(); }, 4000);
       }
     }
 

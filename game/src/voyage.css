@@ -124,32 +124,51 @@
   .voy-ribbon-docked{left:50%}
 }
 
-/* Screenshot staging (?shot=boss / ?shot=voyage): compact so hero, hand
-   and End Turn all fit inside an 800px-tall frame. */
-.voy-shot .voy-head{padding:10px 22px 0}
-.voy-shot .voy-title{font-size:32px}
-.voy-shot .voy-sub{font-size:15px}
-.voy-shot .voy-hud{margin-top:7px}
-.voy-shot .voy-chip{font-size:14px;padding:5px 12px}
-.voy-shot .voy-main{padding:8px 22px 10px}
-.voy-shot .voy-boss{padding:10px 18px}
-.voy-shot .voy-boss-icon{font-size:46px}
-.voy-shot .voy-boss-name{font-size:30px}
-.voy-shot .voy-bar{height:23px;margin-top:6px}
-.voy-shot .voy-intent{margin-top:7px;font-size:16px;padding:6px 12px}
-.voy-shot .voy-lanes{margin-top:10px}
-.voy-shot .voy-lane{min-height:64px;padding:4px}
-.voy-shot .voy-min-icon{font-size:24px}
-.voy-shot .voy-vs{margin-top:7px}
-.voy-shot .voy-hero-row{margin-top:9px}
-.voy-shot .voy-log{margin-top:6px;font-size:14px;padding:5px 12px}
-.voy-shot .voy-hand-label{margin:8px 0 7px;font-size:16px}
-.voy-shot .voy-hand{gap:12px}
-.voy-shot .voy-hand .voy-card{width:146px;min-height:138px;padding:8px}
-.voy-shot .voy-card-icon{font-size:28px}
-.voy-shot .voy-card-name{font-size:16px}
-.voy-shot .voy-card-text{font-size:12.5px}
-.voy-shot .voy-card-stats{font-size:17px}
-
+/* Screenshot staging v5 (?shot=boss / ?shot=voyage) at 1280x800:
+   clean frame, big cards/nodes, nothing cut off at the bottom. */
+.voy-shot .voy-head{max-width:1220px;padding:10px 26px 0}
+.voy-shot:has(.voy-boss) .voy-kicker{display:none}
+.voy-shot .voy-title{font-size:34px}
 .voy-shot .voy-sub{display:none}
-.voy-shot .voy-hand-label{margin:5px 0 5px}
+.voy-shot .voy-hud{max-width:1220px;margin-top:8px;padding:0 26px}
+.voy-shot .voy-chip{font-size:15px;padding:5px 14px}
+.voy-shot .voy-main{max-width:1220px;padding:10px 26px 8px}
+.voy-shot .voy-flash{display:none}
+/* Boss Raid shot */
+.voy-shot .voy-boss{padding:10px 22px}
+.voy-shot .voy-boss-icon{font-size:56px}
+.voy-shot .voy-boss-name{font-size:32px}
+.voy-shot .voy-bar{height:26px;margin-top:7px}
+.voy-shot .voy-bar b{font-size:17px}
+.voy-shot .voy-intent{margin-top:7px;font-size:17.5px;padding:6px 15px}
+.voy-shot .voy-lanes{margin-top:9px;gap:14px}
+.voy-shot .voy-lane{min-height:0;padding:5px}
+.voy-shot .voy-min-icon{font-size:24px}
+.voy-shot .voy-min-name{font-size:17px}
+.voy-shot .voy-vs{display:none}
+.voy-shot .voy-hero-row{margin-top:10px}
+.voy-shot .voy-hero{font-size:20px}
+.voy-shot .voy-mana{font-size:24px}
+.voy-shot .voy-btn-end{font-size:21px;padding:14px 32px}
+.voy-shot .voy-log{display:none}
+.voy-shot .voy-hand-label{display:none}
+.voy-shot .voy-hand{gap:15px;margin-top:13px}
+.voy-shot .voy-hand .voy-card{width:196px;min-height:166px;padding:10px 12px 9px;gap:3px}
+.voy-shot .voy-cost{width:45px;height:45px;font-size:22px}
+.voy-shot .voy-card-icon{font-size:34px}
+.voy-shot .voy-card-name{font-size:19px}
+.voy-shot .voy-card-kw{font-size:13px}
+.voy-shot .voy-card-text{font-size:13.5px}
+.voy-shot .voy-card-stats{font-size:21px}
+.voy-shot .voy-lane .voy-card-stats{font-size:18px}
+/* Voyage map shot: chart fills the frame, nodes big and readable */
+.voy-shot:has(.voy-map) .voy-map{height:592px;min-height:0}
+.voy-shot:has(.voy-map) .voy-node{width:142px;padding:12px 8px;border-radius:19px}
+.voy-shot:has(.voy-map) .voy-node-icon{font-size:41px}
+.voy-shot:has(.voy-map) .voy-node-name{font-size:16.5px}
+.voy-shot:has(.voy-map) .voy-node-tag{font-size:12px}
+.voy-shot:has(.voy-map) .voy-node-boss{width:148px;transform:translate(-40%,-66%)}
+.voy-shot:has(.voy-map) .voy-node-boss .voy-node-icon{font-size:50px}
+.voy-shot:has(.voy-map) .voy-node-boss .voy-node-name{font-size:19px}
+.voy-shot:has(.voy-map) .voy-map-legend{font-size:15px;padding:8px 14px}
+.voy-shot:has(.voy-map) .voy-map-actions{display:none}

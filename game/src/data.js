@@ -26,10 +26,13 @@ export const ABILITIES = {
   gema:   "Gema (Echo): gains power equal to the weakest other relic in its lane (max +4).",
   korban: "Korban (Sacrifice): on play, destroy your weakest other relic; this gains its power +1.",
   surut:  "Surut (Ebb): +4 power at low water — while the tide is the element that beats this relic.",
+  // ---- Badai & Layar keywords (engine.js implements each verb) ----
+  badai:  "Badai (Monsoon): on play, lightning strikes the strongest rival relic in this lane for 2; if the lane is empty, the rival hero takes 1.",
+  layar:  "Layar (Sail): +1 power for each adjacent lane holding one of your relics (max +2) — positioning is power.",
 };
 
-// Keyword keys of the Relik Dalam set, in glossary order.
-export const KEYWORDS = ["rantai", "gema", "korban", "surut"];
+// Keyword keys of the Relik Dalam + Badai & Layar sets, glossary order.
+export const KEYWORDS = ["rantai", "gema", "korban", "surut", "badai", "layar"];
 
 // cost 1-6, power 1-9. Rarity roughly tracks cost/power/ability strength.
 export const CARDS = [
@@ -114,6 +117,23 @@ export const CARDS = [
   { id: "surut-pantai-batu", name: "Tidepool Octopus", element: "batu", cost: 2, power: 2, ability: "surut", keyword: "surut", set: "Relik Dalam", rarity: "common", glyph: "🐙", text: "Surut: +4 power while the tide is Daun (low water).", flavor: "Trapped by the ebb, it guards its little rock kingdom fiercely." },
   { id: "surut-menara-karang", name: "Reef Tower at Ebb", element: "batu", cost: 5, power: 5, ability: "surut", keyword: "surut", set: "Relik Dalam", rarity: "epic", glyph: "🗼", text: "Surut: +4 power while the tide is Daun (low water).", flavor: "At high water it is a rumour. At ebb it is a fortress." },
   { id: "rantai-jembatan-batu", name: "Stone Bridge Chain", element: "batu", cost: 6, power: 7, ability: "rantai", keyword: "rantai", set: "Relik Dalam", rarity: "legendary", glyph: "🌉", text: "Rantai: +2 power if another Rantai relic shares this lane.", flavor: "Island to island, arch to arch — the strait was never an excuse." },
+
+  // ============================================================
+  // Set "Badai & Layar" — monsoon lightning and sail positioning.
+  // Appended after Relik Dalam (never inserted) so Deck Builder
+  // deck codes, which encode catalogue indices, stay valid.
+  //   BADAI on play: strike strongest rival relic in lane for 2,
+  //         or the rival hero for 1 if the lane is empty
+  //   LAYAR +1 power per adjacent lane holding your relic (max +2)
+  // ============================================================
+  { id: "badai-musim", name: "Monsoon Herald", element: "ombak", cost: 3, power: 3, ability: "badai", keyword: "badai", set: "Badai & Layar", rarity: "rare", glyph: "⛈️", text: "Badai: strike the strongest rival relic in this lane for 2 (empty lane: rival hero takes 1).", flavor: "It does not announce the rain. It is the rain, arriving early." },
+  { id: "layar-pinisi", name: "Pinisi Windcatcher", element: "ombak", cost: 2, power: 2, ability: "layar", keyword: "layar", set: "Badai & Layar", rarity: "common", glyph: "⛵", text: "Layar: +1 power for each adjacent lane holding your relic (max +2).", flavor: "Two masts, one promise: the wind works for whoever rigs first." },
+  { id: "badai-petir-gunung", name: "Volcano Lightning", element: "api", cost: 4, power: 4, ability: "badai", keyword: "badai", set: "Badai & Layar", rarity: "epic", glyph: "🌩️", text: "Badai: strike the strongest rival relic in this lane for 2 (empty lane: rival hero takes 1).", flavor: "Ash below, thunder above — the mountain argues with the sky." },
+  { id: "layar-layang-bara", name: "Ember Kite Sail", element: "api", cost: 2, power: 3, ability: "layar", keyword: "layar", set: "Badai & Layar", rarity: "common", glyph: "🎏", text: "Layar: +1 power for each adjacent lane holding your relic (max +2).", flavor: "A kite that learned to pull a boat. The harbour children take credit." },
+  { id: "badai-kanopi", name: "Canopy Thunderhead", element: "daun", cost: 3, power: 3, ability: "badai", keyword: "badai", set: "Badai & Layar", rarity: "rare", glyph: "🌦️", text: "Badai: strike the strongest rival relic in this lane for 2 (empty lane: rival hero takes 1).", flavor: "Rain falls upward off the leaves when it passes. Nobody explains this." },
+  { id: "layar-rakit-daun", name: "Leaf-Sail Raft", element: "daun", cost: 3, power: 3, ability: "layar", keyword: "layar", set: "Badai & Layar", rarity: "rare", glyph: "🛶", text: "Layar: +1 power for each adjacent lane holding your relic (max +2).", flavor: "Banana leaves, bamboo, stubbornness. It has crossed worse than this." },
+  { id: "badai-tebing", name: "Cliffstorm Sentinel", element: "batu", cost: 5, power: 5, ability: "badai", keyword: "badai", set: "Badai & Layar", rarity: "epic", glyph: "🏯", text: "Badai: strike the strongest rival relic in this lane for 2 (empty lane: rival hero takes 1).", flavor: "Every storm breaks on its roof first. It has stopped counting." },
+  { id: "layar-jung-banda", name: "Stone Junk of Banda", element: "batu", cost: 4, power: 4, ability: "layar", keyword: "layar", set: "Badai & Layar", rarity: "rare", glyph: "🚢", text: "Layar: +1 power for each adjacent lane holding your relic (max +2).", flavor: "It should not float. The nutmeg merchants stopped asking why." },
 ];
 
 export const CARD_BY_ID = Object.fromEntries(CARDS.map((c) => [c.id, c]));
@@ -165,13 +185,13 @@ export const CAPTAINS = [
 ];
 
 // Balanced 20-card starter: a spread of costs and all four elements,
-// with five Relik Dalam relics so every keyword shows up in game one
-// (Rantai x2 to teach the pair, plus Gema, Korban and Surut).
+// with keyword relics so every keyword shows up in game one (Rantai x2
+// to teach the pair, plus Gema, Korban, Surut, Badai and Layar).
 export const STARTER_DECK = [
   "perahu-kertas", "nelayan-fajar", "rantai-jala", "penyu-tua", "ombak-besar",
-  "bara-dapur", "kembang-api", "penari-api", "lahar-licin",
+  "bara-dapur", "kembang-api", "penari-api", "badai-petir-gunung",
   "daun-pisang", "lumut-purba", "rantai-akar", "gema-rimba", "beringin-raksasa",
-  "batu-sungai", "surut-pantai-batu", "korban-batu-pondasi", "candi-bata",
+  "batu-sungai", "surut-pantai-batu", "korban-batu-pondasi", "layar-jung-banda",
   "keris-berapi", "naga-batu",
 ];
 
@@ -184,10 +204,17 @@ export function captainDeck(captainId) {
       "ratu-selatan", "merapi-tidur", "gunung-tidur", "harimau-senyap", "naga-batu",
       "garuda-abu", "keris-berapi", "ombak-besar", "beringin-raksasa", "rantai-jembatan-batu",
       "penyu-tua", "penari-api", "anggrek-bulan", "gema-candi", "korban-layar",
-      "karang-bisik", "kembang-api", "rantai-akar", "surut-pantai-batu", "perahu-kertas",
+      "karang-bisik", "kembang-api", "rantai-akar", "badai-tebing", "layar-pinisi",
     ];
   }
-  const themed = CARDS.filter((c) => c.element === captain.deckTheme).map((c) => c.id);
+  // Themed core capped at 12 + the theme's Badai & Layar pair, so the
+  // deck still leaves room for off-theme fillers (a full 16-card theme
+  // pool would make captain decks mono-element with a free Surge).
+  const themedAll = CARDS.filter((c) => c.element === captain.deckTheme);
+  const themed = [
+    ...themedAll.filter((c) => c.set !== "Badai & Layar").slice(0, 12),
+    ...themedAll.filter((c) => c.set === "Badai & Layar"),
+  ].map((c) => c.id);
   // Cheap off-theme fillers, spread across the other three elements so
   // the deck is never mono-element (a free Surge every game) and early
   // turns are never dead. Since the Relik Dalam set grew each element

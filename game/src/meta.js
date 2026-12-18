@@ -21,6 +21,9 @@ export const BADGES = [
   { id: 'fajar-harian', name: 'Pemburu Fajar', glyph: '🌅', text: 'Win the Daily Tide challenge.' },
   { id: 'penjelajah-peta', name: 'Penjelajah Peta', glyph: '🧭', text: 'Win a Campaign duel.' },
   { id: 'pantang-mundur', name: 'Pantang Mundur', glyph: '🔥', text: 'Rise and win after three straight defeats.' },
+  { id: 'pemecah-arus', name: 'Pemecah Arus', glyph: '🧩', text: 'Solve the Daily Puzzle — one perfect turn against the tide.' },
+  { id: 'bintang-tiga', name: 'Bintang Tiga', glyph: '⭐', text: 'Earn three stars on a Daily Puzzle (near-optimal line, no hints).' },
+  { id: 'penakluk-lima', name: 'Penakluk Lima Pelabuhan', glyph: '🏴‍☠️', text: 'Defeat all five campaign captains.' },
 ];
 
 // Lima pemberhentian kampanye di peta Nusantara.
@@ -69,6 +72,8 @@ export function defaultMeta() {
     lossStreak: 0,
     dailyWins: 0,
     campaignWins: 0,
+    puzzleWins: 0,
+    puzzlePerfect: 0,
     captainsBeaten: [],
     unlockedCaptains: 1,
     collection: starterCardIds(),
@@ -92,7 +97,7 @@ function normalizeMeta(raw) {
   // tidak boleh meracuni statistik jadi NaN selamanya.
   const count = (v, fallback = 0) =>
     Number.isFinite(v) ? Math.max(0, Math.trunc(v)) : fallback;
-  for (const key of ['wins', 'losses', 'plays', 'streak', 'lossStreak', 'dailyWins', 'campaignWins']) {
+  for (const key of ['wins', 'losses', 'plays', 'streak', 'lossStreak', 'dailyWins', 'campaignWins', 'puzzleWins', 'puzzlePerfect']) {
     merged[key] = count(merged[key]);
   }
   merged.plays = Math.max(merged.plays, merged.wins + merged.losses);
@@ -157,6 +162,9 @@ const BADGE_RULES = {
   'fajar-harian': (m) => m.dailyWins >= 1,
   'penjelajah-peta': (m) => m.campaignWins >= 1,
   'pantang-mundur': (m, ctx) => ctx.won && ctx.lossStreakBefore >= 3,
+  'pemecah-arus': (m) => m.puzzleWins >= 1,
+  'bintang-tiga': (m) => m.puzzlePerfect >= 1,
+  'penakluk-lima': (m) => Array.isArray(m.captainsBeaten) && m.captainsBeaten.length >= CAMPAIGN_STOPS.length,
 };
 
 function captainIndex(captainId) {
@@ -215,4 +223,26 @@ export function recordResult(meta, { won, captainId, mode } = {}) {
   }
 
   return { meta: next, newBadges, unlockedCard };
+}
+
+// Catat penyelesaian Daily Puzzle. Sengaja terpisah dari recordResult
+// supaya statistik duel (wins/losses/plays) tidak tercemar mode teka-teki;
+// yang bergerak hanya penghitung puzzle dan badge terkait.
+export function recordPuzzle(meta, { stars, countWin = true } = {}) {
+  const next = normalizeMeta(meta);
+  const earned = Number.isFinite(stars) ? Math.max(0, Math.min(3, Math.trunc(stars))) : 0;
+  if (earned > 0) {
+    if (countWin) next.puzzleWins += 1;
+    if (earned >= 3) next.puzzlePerfect += 1;
+  }
+  const newBadges = [];
+  for (const badge of BADGES) {
+    if (next.badges.includes(badge.id)) continue;
+    const rule = BADGE_RULES[badge.id];
+    if (rule && rule(next, { won: earned > 0, lossStreakBefore: 0 })) {
+      next.badges = [...next.badges, badge.id];
+      newBadges.push(badge.id);
+    }
+  }
+  return { meta: next, newBadges };
 }

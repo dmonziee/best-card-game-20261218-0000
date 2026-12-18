@@ -88,12 +88,19 @@ body.codex-locked{overflow:hidden}
 .codex-detail-close:hover{background:rgba(245,185,63,.25)}
 
 @media (max-width:640px){.codex-detail{grid-template-columns:1fr}.codex-head{flex-direction:column}.codex-chiplabel{min-width:0;width:100%}.codex-grid{grid-template-columns:repeat(auto-fill,minmax(min(168px,100%),1fr))}}
-/* shot mode: 4 legendary foil fit 1280x800 */
-.codex-shot .codex-head{padding:14px 40px 0}
-.codex-shot .codex-eyebrow,.codex-shot .codex-sub,.codex-shot .codex-search,.codex-shot .codex-chiprow-faction,.codex-shot .codex-chiprow-keyword,.codex-shot .codex-foot{display:none}
-.codex-shot .codex-titles h2{font-size:46px}
-.codex-shot .codex-counter{font-size:24px;margin:2px 0 0}
-.codex-shot .codex-tools{padding:8px 40px 0}
-.codex-shot .codex-chiprow-rarity .codex-chip:not([data-value="legendary"]){display:none}
-.codex-shot .codex-count{margin:6px 40px 0;font-size:17px}
-.codex-shot .codex-grid{grid-template-columns:repeat(auto-fill,minmax(min(262px,100%),1fr));gap:18px;padding:12px 40px 20px}
+/* shot mode v5: all 8 legendary foil cards, whole, in 1280x800.
+   No filter chips, no count line, no NEW ribbons — just the cards. */
+.codex-shot .codex-head{padding:12px 42px 0}
+.codex-shot .codex-eyebrow,.codex-shot .codex-sub,.codex-shot .codex-tools,
+.codex-shot .codex-count,.codex-shot .codex-foot,.codex-shot .codex-new{display:none}
+.codex-shot .codex-titles h2{font-size:47px}
+.codex-shot .codex-counter{font-size:23px;margin:3px 0 0}
+.codex-shot .codex-grid{grid-template-columns:repeat(4,1fr);gap:15px;padding:12px 42px 14px}
+.codex-shot .codex-card{padding:11px;gap:6px}
+.codex-shot .codex-art{aspect-ratio:100/50}
+.codex-shot .codex-art-icon{font-size:64px}
+.codex-shot .codex-cost{width:44px;height:44px;font-size:23px}
+.codex-shot .codex-name{font-size:21px;min-height:2.28em}
+.codex-shot .codex-meta{font-size:15.5px}
+.codex-shot .codex-kw{font-size:15.5px;padding:4px 13px}
+.codex-shot .codex-stats{font-size:24px}

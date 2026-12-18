@@ -40,7 +40,7 @@
     { glyph: '🛣️', title: 'Tiga Lane, Satu Samudra', body: 'Papan duel punya 3 lane. Mainkan relik ke lane mana pun (maksimal 4 per lane). Saat ronde berakhir, total power tiap lane dibandingkan: selisihnya menjadi damage ke hero yang kalah lane itu.', visual: 'lanes' },
     { glyph: '🧭', title: 'Tide Dial Berputar', body: 'Dial pasang menunjukkan elemen yang sedang naik: Ombak 🌊 → Api 🔥 → Daun 🍃 → Batu 🪨, lalu berputar tiap ronde. Relik yang elemennya sama dengan tide mendapat +2 power. Rencanakan kartu besarmu untuk ronde tide-nya tiba.', visual: 'tide' },
     { glyph: '🌊', title: 'Archipelago Surge', body: 'Turunkan 3 relik berelemen sama di papanmu (lane mana pun) dan mereka beresonansi: setiap lane yang memuat elemen itu mendapat +3 power. Surge adalah cara tercepat membalikkan lane yang kalah.', visual: 'surge' },
-    { glyph: '✨', title: 'Keyword Relik', body: 'Surge +1 energi · Shield menahan 3 damage · Pierce 2 damage langsung ke hero · Heal pulihkan 3 HP · Storm putar tide + hantam lane terlemah · Draw ambil 1 kartu. Set Relik Dalam menambah empat keyword: Rantai ⛓️ +2 bila ada Rantai lain di lane yang sama · Gema 🫧 menyalin power relic terlemah lain di lane (maks +4) · Korban 🕯️ menghancurkan relic sendiri terlemah dan mengambil power-nya +1 · Surut 🦀 +4 saat tide adalah elemen yang mengalahkan elemen kartu itu. Racik kombinasinya di Deck Builder!', visual: 'keywords' },
+    { glyph: '✨', title: 'Keyword Relik', body: 'Surge +1 energi · Shield menahan 3 damage · Pierce 2 damage langsung ke hero · Heal pulihkan 3 HP · Storm putar tide + hantam lane terlemah · Draw ambil 1 kartu. Set Relik Dalam menambah empat keyword: Rantai ⛓️ +2 bila ada Rantai lain di lane yang sama · Gema 🫧 menyalin power relic terlemah lain di lane (maks +4) · Korban 🕯️ menghancurkan relic sendiri terlemah dan mengambil power-nya +1 · Surut 🦀 +4 saat tide adalah elemen yang mengalahkan elemen kartu itu · Badai ⛈️ petir menghantam relic rival terkuat di lane · Layar ⛵ +1 per lane tetangga berisi relic-mu. Racik kombinasinya di Deck Builder, asah satu giliran sempurna di Daily Puzzle!', visual: 'keywords' },
     { glyph: '🏆', title: 'Cara Menang', body: 'Kurangi HP hero rival sampai 0 — lewat selisih power lane dan Pierce — sebelum HP-mu habis. Relik yang bertahan kehilangan 1 power tiap ronde, jadi jangan menunda serangan penentu. Selamat berlayar, nakhoda!', visual: 'win' }
   ];
 
@@ -122,7 +122,7 @@
       total: total,
       wins: Math.min(total, Math.max(0, useMeta ? (Number(meta.wins) || 0) : state.manualWins)),
       streak: Math.max(0, useMeta ? (Number(meta.streak) || 0) : state.manualStreak),
-      cards: Math.min(56, collection > 0 ? collection : state.beaten.length),
+      cards: Math.min(72, collection > 0 ? collection : state.beaten.length),
       source: useMeta ? 'Dari progres duelmu di ARUS' : 'Dari catatan ladder (mainkan duel untuk statistik penuh)'
     };
   }
@@ -403,8 +403,9 @@
   }
 
   function openChallenge(id) {
-    var r = RIVALS.find(function (x) { return x.id === id; });
-    if (!r) return;
+    var idx = RIVALS.findIndex(function (x) { return x.id === id; });
+    var r = RIVALS[idx];
+    if (!r || idx > beatenCount()) return; // locked rivals stay locked
     var rank = RANKS[r.rank];
     var beaten = state.beaten.indexOf(r.id) !== -1;
     var box = document.createElement('div');

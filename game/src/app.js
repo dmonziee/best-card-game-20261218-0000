@@ -4,7 +4,7 @@
 // forwards player intent (playCard / endTurn) back to the engine.
 
 import { ELEMENTS, CARDS, HEROES, CAPTAINS } from './data.js';
-import { createMatch, playCard, endTurn, aiTakeTurn, lanePower, tideElement, surgeElements, surgeBonus } from './engine.js';
+import { createMatch, playCard, endTurn, aiTakeTurn, lanePower, tideElement, surgeElements, surgeBonus, rivalIntent } from './engine.js';
 import { BADGES, dailySeed, dailyName, loadMeta, saveMeta, recordResult, CAMPAIGN_STOPS } from './meta.js';
 import { sfx, setMuted, startAmbience } from './audio.js';
 
@@ -427,6 +427,47 @@ h2.section{margin:8px 0 6px;font-size:.92rem}
  border-radius:10px;padding:8px 12px}
 @media(max-width:820px){.mode-grid{grid-template-columns:1fr 1fr}.hero-row{grid-template-columns:1fr}
  .tide-bar{flex-wrap:wrap}.game-card{width:96px}}
+/* v5 cover shot (?shot=battle): clean board, big readable cards.
+   Shot-mode only — normal play keeps the compact layout above. */
+body.shot-battle #app{max-width:1256px;padding:10px 18px 8px}
+body.shot-battle #app::before{content:"⚓ ARUS · DUEL RELIK NUSANTARA";display:block;
+ text-align:center;font-size:1.32rem;font-weight:800;letter-spacing:.22em;color:var(--gold);
+ text-shadow:0 2px 12px rgba(0,0,0,.7);margin:0 0 6px}
+body.shot-battle .fighter-bar{padding:5px 16px;margin:4px 0}
+body.shot-battle .avatar{width:42px;height:42px;font-size:1.55rem}
+body.shot-battle .fighter-name{font-size:1.16rem}
+body.shot-battle .hp-track{height:13px}
+body.shot-battle .fighter-main .small{font-size:.95rem}
+body.shot-battle .pips{font-size:1.08rem}
+body.shot-battle .card-back{width:27px;height:38px}
+body.shot-battle .tide-bar{margin:6px 0;gap:12px}
+body.shot-battle .tide-bar .chip,body.shot-battle .tide-dial{font-size:1rem;padding:5px 17px}
+body.shot-battle .surge-chip{font-size:.88rem;padding:3px 14px}
+body.shot-battle .lanes{gap:14px;margin:4px 0}
+body.shot-battle .lane{padding:7px 11px}
+body.shot-battle .lane-head{font-size:1.08rem}
+body.shot-battle .lane-head .small{display:none}
+body.shot-battle .lane-power{font-size:1.14rem;margin:3px 0;padding:2px 14px}
+body.shot-battle .lane-cards{min-height:0;gap:9px}
+body.shot-battle .mini-card{width:96px;padding:5px 5px 11px}
+body.shot-battle .mini-card .g{font-size:1.48rem}
+body.shot-battle .mini-card .n{font-size:.74rem;min-height:1.3em;padding:0 3px}
+body.shot-battle .mini-card .pw{width:28px;height:28px;font-size:1rem;right:-6px;bottom:-6px}
+body.shot-battle .hand{gap:13px;padding:7px 10px 5px;margin:3px 0 0}
+body.shot-battle .game-card{width:172px;height:207px;min-height:207px;padding:8px 10px;gap:3px;border-width:3px}
+body.shot-battle .game-card.selected{transform:translateY(-10px) scale(1.03)}
+body.shot-battle .cost{width:34px;height:34px;font-size:1.05rem}
+body.shot-battle .el-chip{font-size:.8rem;padding:2px 10px}
+body.shot-battle .card-glyph{font-size:2.05rem}
+body.shot-battle .card-name{font-size:1.06rem}
+body.shot-battle .card-text{font-size:.81rem;line-height:1.3;padding:6px 9px}
+body.shot-battle .tide-badge{top:42px;right:5px;font-size:.78rem;padding:1px 10px}
+body.shot-battle .rarity-pill{font-size:.74rem;padding:2px 11px}
+body.shot-battle .power-badge{width:38px;height:38px;font-size:1.18rem}
+body.shot-battle .controls{margin:7px 0 0}
+body.shot-battle .controls .btn:not(.primary){display:none}
+body.shot-battle .controls .btn.primary{font-size:1.14rem;padding:9px 38px;border-radius:14px}
+body.shot-battle .controls + p.small,body.shot-battle .log-panel{display:none}
 `;
 document.head.appendChild(style);
 
@@ -841,13 +882,19 @@ function howToPanel() {
       surge too, so watch their board: breaking their third matching relic breaks the combo.</p>
       <p><b>Abilities</b> printed on each card trigger when played or when lanes clash — shields, surges,
       draws and strikes. Read the card: the relic always tells the truth.</p>
-      <p><b>🕯️ Relik Dalam keywords</b> (24 of the 56 relics): <b>⛓️ Rantai</b> +2 power while another
+      <p><b>🕯️ Keyword relics</b> (32 of the 64 relics): <b>⛓️ Rantai</b> +2 power while another
       Rantai shares its lane · <b>🫧 Gema</b> echoes the weakest other relic in its lane (max +4) ·
       <b>🕯️ Korban</b> destroys your weakest other relic and gains its power +1 · <b>🦀 Surut</b> +4
-      at low water, while the tide is the element that beats it. Build around them in the
+      at low water, while the tide is the element that beats it · <b>⛈️ Badai</b> lightning strikes
+      the strongest rival relic in its lane for 2 (empty lane: rival hero takes 1) · <b>⛵ Layar</b>
+      +1 power per adjacent lane holding your relic. Build around them in the
       <b>🂠 Deck Builder</b>, and climb the <b>🏆 Ladder of 10 rivals</b> from Bronze to Legend.</p>
+      <p><b>👁️ Rival Intent:</b> the chip above the lanes telegraphs the captain's likely opening play
+      next turn — lane, element and threat — read from the same brain the AI plays with. It updates as
+      you change the board, so bait it, block it, or break the lane it wants.</p>
       <p><b>Modes:</b> sail the 5-captain Campaign, spar in a Quick Duel, ride the Daily Tide with today's
-      shared seed, or pass the device in local Pass &amp; Play. Wins unlock captains, album cards and badges.</p>
+      shared seed, solve the <b>🧩 Daily Puzzle</b> (one perfect turn, graded against the true best
+      line), or pass the device in local Pass &amp; Play. Wins unlock captains, album cards and badges.</p>
       <p><b>Keys:</b> 1–7 choose a card · Q / W / E play to a lane · Enter or Space ends the turn · Esc cancels.</p>
       <div class="controls"><button class="btn primary" data-action="close-how">Set sail!</button></div>
     </div>
@@ -857,7 +904,7 @@ function howToPanel() {
 /* ---------------- title screen ---------------- */
 
 function titleScreen() {
-  const dailyLabel = safe(() => dailyName(), 'Daily Tide');
+  const dailyLabel = safe(() => dailyName(dailySeed()), 'Daily Tide');
   const badgeCount = badgeList(meta.badges).length;
   const heroes = (HEROES || [])
     .map(
@@ -910,6 +957,10 @@ function titleScreen() {
     <button type="button" class="mode-card" data-action="start-versus">
       <div class="mode-icon">🤝</div><div class="mode-name">Pass &amp; Play</div>
       <div class="small">Two humans, one device. Take your turn, pass it over, and let the lanes decide.</div>
+    </button>
+    <button type="button" class="mode-card" data-action="open-puzzle">
+      <div class="mode-icon">🧩</div><div class="mode-name">Daily Puzzle</div>
+      <div class="small">One perfect turn against today's shared board. Hit the damage target, chase ⭐⭐⭐, keep the streak alive.</div>
     </button>
     <button type="button" class="mode-card" data-action="goto-album">
       <div class="mode-icon">📖</div><div class="mode-name">Relic Album</div>
@@ -1026,6 +1077,21 @@ function battleScreen() {
 
   const mySurge = safe(() => surgeElements(match, mine), []);
   const foeSurge = safe(() => surgeElements(match, foe), []);
+  // Rival Intent telegraph: one compact chip, live duels only — hidden
+  // in versus (no AI) and in ?shot= states so cover shots stay clean.
+  const intent = !versus && !shot ? safe(() => rivalIntent(match), null) : null;
+  const intentChip = (() => {
+    if (!intent) return '';
+    if (intent.kind === 'hold') {
+      return '<span class="chip" title="Rival Intent: the captain has no strong play next turn — press your advantage.">👁️ Intent: 🌫️ holds back</span>';
+    }
+    const glyphs = { strike: '⚔️', pierce: '🎯', guard: '🛡️', tempo: '⚡', storm: '⛈️' };
+    const el = ELEMENTS[intent.element] || {};
+    const threat = intent.lethal ? '☠️ LETHAL'
+      : intent.threat >= 6 ? 'heavy' : intent.threat >= 4 ? 'solid' : 'light';
+    const flip = intent.flipsLane ? ' · flips the lane!' : '';
+    return `<span class="chip" title="Rival Intent (${esc(intent.confidence)}): the captain likely opens with a ${esc(intent.kind)} play in the ${esc(LANE_NAMES[intent.lane])} lane. Change the board to change their mind.">👁️ Intent: ${esc(glyphs[intent.kind] || '⚔️')} ${esc(LANE_GLYPHS[intent.lane])} ${esc(LANE_NAMES[intent.lane])} · ${esc(el.glyph || '')} ${esc((el.label || '').split(' ')[0])} · ${esc(threat)}${esc(flip)}</span>`;
+  })();
   const lanes = [0, 1, 2]
     .map((lane) => {
       const foeCards = sideLanes(match, foe)[lane];
@@ -1099,6 +1165,7 @@ function battleScreen() {
       matchConfig.mode === 'daily' ? '🌅 Daily Tide' :
       versus ? '🤝 Pass & Play' : '⚔️ Quick Duel',
     )}</span>
+    ${intentChip}
     ${mySurge.length ? `<span class="surge-chip" title="Archipelago Surge active">🌊 Surge: ${esc(mySurge.map((el) => (ELEMENTS[el] || {}).label || el).join(' + '))}</span>` : ''}
     ${foeSurge.length ? `<span class="surge-chip foe-surge" title="Rival Archipelago Surge active">▲ Rival Surge: ${esc(foeSurge.map((el) => (ELEMENTS[el] || {}).label || el).join(' + '))}</span>` : ''}
   </div>
@@ -1178,10 +1245,42 @@ function endScreen() {
     <div class="controls">
       ${nextCap ? `<button class="btn primary" data-action="next-captain" data-id="${esc(nextId)}">⛵ Next Captain: ${esc(nextCap.name)}</button>` : ''}
       <button class="btn ${nextCap ? '' : 'primary'}" data-action="play-again">↻ Play Again</button>
+      <button class="btn" data-action="share-result">📣 Share result</button>
       <button class="btn" data-action="goto-album">📖 Album</button>
       <button class="btn" data-action="goto-title">⌂ Title</button>
     </div>
   </div>`;
+}
+
+// Share the duel result as one line of text: native share sheet where
+// available, clipboard elsewhere, and the raw text as a last resort.
+async function shareResult() {
+  const info = endInfo || { win: false, stats: {} };
+  const stats = info.stats || {};
+  const cap = captain();
+  const modeLabel = matchConfig.mode === 'campaign' ? 'Campaign'
+    : matchConfig.mode === 'daily' ? 'Daily Tide'
+    : matchConfig.mode === 'versus' ? 'Pass & Play' : 'Quick Duel';
+  const text = info.win
+    ? `🏆 ARUS — Duel Relik Nusantara: I beat ${cap.name || 'the captain'} in ${stats.turns ?? 1} rounds (${modeLabel}, ${stats.playerHp ?? 0} HP left, career ${meta.wins || 0}W–${meta.losses || 0}L). The tide answers to me. 🌊`
+    : `🌧️ ARUS — Duel Relik Nusantara: ${cap.name || 'The captain'} sank me in ${stats.turns ?? 1} rounds (${modeLabel}). The tide will turn. 🌊`;
+  const url = /^https?:$/.test(window.location.protocol)
+    ? window.location.href.split('?')[0] : '';
+  try {
+    if (navigator.share) {
+      await navigator.share({ title: 'ARUS — Duel Relik Nusantara', text, url });
+      return;
+    }
+    throw new Error('no share sheet');
+  } catch (err) {
+    if (err && err.name === 'AbortError') return; // player cancelled
+    try {
+      await navigator.clipboard.writeText(url ? `${text} ${url}` : text);
+      toast('📋 Result copied — paste it anywhere.');
+    } catch {
+      toast(text);
+    }
+  }
 }
 
 /* ---------------- render + events ---------------- */
@@ -1273,6 +1372,18 @@ function handleAction(action, el) {
     case 'play-again':
       startMatch({ ...matchConfig });
       break;
+    case 'open-puzzle':
+      playSfx('click');
+      if (window.ARUS_PUZZLE && typeof window.ARUS_PUZZLE.open === 'function') {
+        window.ARUS_PUZZLE.open();
+      } else {
+        toast('🧩 The Daily Puzzle is still loading — try again in a breath.');
+      }
+      break;
+    case 'share-result':
+      playSfx('click');
+      shareResult();
+      break;
     case 'select-card':
       selectCard(el.dataset.uid);
       break;
@@ -1316,6 +1427,13 @@ document.addEventListener('keydown', (event) => {
     return;
   }
   if (screen !== 'battle' || !match || passPending || showHow) return;
+  // A self-mounted overlay (Deck Builder / Voyage / Codex / Ladder /
+  // Puzzle / What's New) owns the keyboard while open — battle keys
+  // must not play cards or end the turn behind it.
+  if (document.querySelector(
+    '#arus-db-overlay.open, #arus-voyage-root:not(.voy-hidden), ' +
+    '.codex-overlay.is-open, .arl-overlay, .arl-detail, .arp-overlay, ' +
+    '.s-modal-backdrop:not([hidden])')) return;
   // Let form controls and focused buttons keep their native Enter/Space
   // behaviour so a focused End Turn button never fires twice.
   const target = event.target;
@@ -1348,7 +1466,7 @@ function shotBattle() {
   match.enemy.hp = Math.max(1, (match.enemy.maxHp || 30) - 12);
   match.player.shield = 3;
   match.enemy.shield = 2;
-  match.player.energy = 4;
+  match.player.energy = 6;
   match.player.maxEnergy = Math.max(6, match.player.maxEnergy || 0);
   match.enemy.energy = 2;
   match.enemy.maxEnergy = Math.max(6, match.enemy.maxEnergy || 0);
@@ -1357,7 +1475,8 @@ function shotBattle() {
   // while the Reef runs red. Api tide badges the two Api hand cards.
   match.player.lanes = [[put('shot-p1', 0), put('shot-p2', 5)], [put('shot-p3', 9)], [put('shot-p4', 6)]];
   match.enemy.lanes = [[put('shot-e1', 3)], [put('shot-e2', 7), put('shot-e3', 11)], [put('shot-e4', 14)]];
-  match.player.hand = [1, 4, 8, 12, 16, 20].map((i, n) => put(`shot-h${n + 1}`, i));
+  // Cover hand: big-name relics across all four elements, none greyed out.
+  match.player.hand = [1, 4, 15, 12, 18, 28].map((i, n) => put(`shot-h${n + 1}`, i));
   match.enemy.hand = [2, 6, 10, 15].map((i, n) => put(`shot-x${n + 1}`, i));
   match.log = [
     '🌊 Round 4 — the tide turns to Api · Ember.',
@@ -1386,7 +1505,7 @@ function shotEnd(win) {
 }
 
 applySettings();
-if (shot === 'battle') shotBattle();
+if (shot === 'battle') { document.body.classList.add('shot-battle'); shotBattle(); }
 else if (shot === 'campaign') screen = 'campaign';
 else if (shot === 'victory') shotEnd(true);
 else if (shot === 'defeat') shotEnd(false);

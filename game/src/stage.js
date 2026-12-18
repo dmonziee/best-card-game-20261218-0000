@@ -158,11 +158,11 @@
   }
 
   /* ------------------------------------------------------------------ *
-   * ?shot=battle — the COVER.
-   * Layout contract: solid artwork only in the top ~13% and bottom ~11%
-   * of the viewport. The middle band — where the three lanes and their
-   * cards live — gets nothing but translucent light (vignette edges,
-   * lane glows, particles), all pointer-events:none.
+   * ?shot=battle — the COVER (v5: clean board, no banner/ribbon/badges).
+   * Light only: vignette, three lane glows and a few motes, all
+   * pointer-events:none. The board itself — big hand cards, glowing
+   * surge lanes, hero bars — is the cover. A small in-flow title row
+   * is added by app.js shot CSS, so nothing ever overlaps the duel.
    * ------------------------------------------------------------------ */
   function mountBattleCover(root) {
     var cover = el('div', 'arus-stage-cover');
@@ -178,33 +178,7 @@
     }
     cover.appendChild(lanes);
 
-    cover.appendChild(buildParticles(42));
-
-    // Top banner: game name + surge tagline over animated wave layers.
-    var banner = el('div', 'arus-stage-banner');
-    banner.appendChild(el('div', 'arus-stage-wave arus-stage-wave--back'));
-    banner.appendChild(el('div', 'arus-stage-wave arus-stage-wave--front'));
-
-    var bannerText = el('div', 'arus-stage-banner-text');
-    var title = el('div', 'arus-stage-banner-title');
-    title.appendChild(el('span', 'arus-stage-banner-name', 'ARUS'));
-    title.appendChild(el('span', 'arus-stage-banner-dash', '—'));
-    title.appendChild(el('span', 'arus-stage-banner-surge', 'ARCHIPELAGO SURGE!'));
-    bannerText.appendChild(title);
-    bannerText.appendChild(
-      el('div', 'arus-stage-banner-sub', 'DUEL RELIK NUSANTARA · THREE LANES · ONE TIDE')
-    );
-    banner.appendChild(bannerText);
-
-    // Corner ribbons frame the shot without touching the board centre.
-    banner.appendChild(el('div', 'arus-stage-corner arus-stage-corner--left', 'V4'));
-    banner.appendChild(el('div', 'arus-stage-corner arus-stage-corner--right', 'NEW'));
-    cover.appendChild(banner);
-
-    // Bottom strip: the six headline features as readable gold chips.
-    var footer = el('div', 'arus-stage-cover-footer');
-    footer.appendChild(buildChips('arus-stage-chips'));
-    cover.appendChild(footer);
+    cover.appendChild(buildParticles(22));
 
     root.appendChild(cover);
   }

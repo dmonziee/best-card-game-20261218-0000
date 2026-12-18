@@ -66,7 +66,18 @@
 
   /* ---------------- State ---------------- */
   var run = null;          // {hp,maxHp,gold,deck:[ids],depth,done:[bool],drafted}
-  var stats = load(STAT_KEY, { runs: 0, wins: 0, bestDepth: 0 });
+  var shotStaged = false;  // ?shot= staging must never overwrite a real save
+  var stats = sanitizeStats(load(STAT_KEY, null));
+  function sanitizeStats(raw) {
+    var s = { runs: 0, wins: 0, bestDepth: 0 };
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return s;
+    ['runs', 'wins', 'bestDepth'].forEach(function (k) {
+      if (Number.isFinite(raw[k])) s[k] = Math.max(0, Math.trunc(raw[k]));
+    });
+    s.bestDepth = Math.min(NODES.length, s.bestDepth);
+    s.wins = Math.min(s.wins, s.runs);
+    return s;
+  }
   var view = 'map';        // map | draft | battle | reward | event | rest | end
   var battle = null;
   var choices = [];        // draft / reward options
@@ -79,8 +90,15 @@
     catch (e) { return fallback; }
   }
   function save() {
+    if (shotStaged) return; // screenshot staging is not a real run
     try {
-      if (run) localStorage.setItem(RUN_KEY, JSON.stringify(run));
+      if (run) {
+        // Persist a pending draft/reward so closing mid-pick cannot
+        // reroll the choices or silently eat the reward.
+        run._view = (view === 'draft' || view === 'reward') ? view : 'map';
+        run._choices = choices.slice();
+        localStorage.setItem(RUN_KEY, JSON.stringify(run));
+      }
       else localStorage.removeItem(RUN_KEY);
       localStorage.setItem(STAT_KEY, JSON.stringify(stats));
     } catch (e) { /* storage unavailable: run continues in memory */ }
@@ -114,18 +132,45 @@
   function newRun() {
     run = { hp: 30, maxHp: 30, gold: 50, deck: STARTER.slice(), depth: 0,
       done: NODES.map(function () { return false; }), drafted: false };
-    stats.runs++; save();
+    stats.runs++;
     choices = pick3(false);
     view = 'draft';
+    save();
   }
   function resume() {
     var saved = load(RUN_KEY, null);
-    if (saved && saved.deck && saved.deck.length && saved.hp > 0 && saved.depth < NODES.length) {
-      run = saved; view = run.drafted ? 'map' : 'draft';
-      if (!run.drafted) choices = pick3(false);
-      return true;
+    if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return false;
+    // Repair a corrupt/hand-edited save instead of crashing on it
+    // (done:null used to throw in viewMap and blank the overlay).
+    var deck = Array.isArray(saved.deck)
+      ? saved.deck.filter(function (id) { return !!CARDS[id]; }) : [];
+    var depth = Number.isFinite(saved.depth) ? Math.trunc(saved.depth) : -1;
+    if (!deck.length || !(saved.hp > 0) || depth < 0 || depth >= NODES.length) return false;
+    var maxHp = Number.isFinite(saved.maxHp) && saved.maxHp > 0 ? Math.trunc(saved.maxHp) : 30;
+    run = {
+      hp: Math.min(maxHp, Math.max(1, Math.trunc(saved.hp))),
+      maxHp: maxHp,
+      gold: Number.isFinite(saved.gold) ? Math.max(0, Math.trunc(saved.gold)) : 0,
+      deck: deck,
+      depth: depth,
+      // Progress is a prefix: nodes before depth are done, the rest not.
+      // A done[] that disagrees could leave no active node (soft-lock).
+      done: NODES.map(function (_, i) { return i < depth; }),
+      drafted: !!saved.drafted
+    };
+    var savedChoices = Array.isArray(saved._choices)
+      ? saved._choices.filter(function (id) { return !!CARDS[id]; }) : [];
+    if (!run.drafted) {
+      view = 'draft';
+      choices = savedChoices.length === 3 ? savedChoices : pick3(false);
+    } else if (saved._view === 'reward' && savedChoices.length === 3) {
+      view = 'reward';
+      choices = savedChoices;
+    } else {
+      view = 'map';
+      choices = [];
     }
-    return false;
+    return true;
   }
 
   /* ---------------- DOM scaffolding ---------------- */
@@ -394,6 +439,11 @@
   }
   function endTurn() {
     var b = battle, notes = [];
+    // Capture the telegraphed intent BEFORE combat: if this turn's
+    // damage triggers phase 2, the boss must still do what it showed,
+    // not silently swap to the phase-2 cycle's first move.
+    var pendingIntent = b.boss ? bossIntent() : null;
+    var pendingPhase = b.phase;
     // 1) Your lanes attack.
     for (var i = 0; i < 3; i++) {
       var m = b.board[i]; if (!m) continue;
@@ -413,13 +463,14 @@
     }
     // 2) Boss intent / enemy reinforcements.
     if (b.boss) {
-      var intent = bossIntent(); b.intentIdx++;
-      if (intent[0].indexOf('SLAM') >= 0) { var d = b.phase === 2 ? 8 : 6; run.hp -= d; notes.push('💥 Slam! Your hero takes ' + d + '.'); }
+      var intent = pendingIntent;
+      if (b.phase === pendingPhase) b.intentIdx++;
+      if (intent[0].indexOf('SLAM') >= 0) { var d = pendingPhase === 2 ? 8 : 6; run.hp -= d; notes.push('💥 Slam! Your hero takes ' + d + '.'); }
       else if (intent[0].indexOf('WAVE') >= 0) {
-        var w = b.phase === 2 ? 3 : 2;
+        var w = pendingPhase === 2 ? 3 : 2;
         b.board.forEach(function (x) { if (x) x.hp -= w; });
         notes.push('🌊 Tidal wave deals ' + w + ' to all your lanes.');
-      } else if (intent[0].indexOf('MAELSTROM') >= 0) { run.hp -= 5; notes.push('🌀 Maelstrom! Your hero takes 5.'); }
+      } else if (intent[0].indexOf('MAELSTROM') >= 0) { run.hp -= 5; b.drawDenied = true; notes.push('🌀 Maelstrom! Your hero takes 5 and your draw is denied.'); }
       else { var s = spawnFoe(); notes.push(s ? '🦑 ' + s + ' rises from the deep!' : '🦑 The deep stirs, but lanes are full.'); }
       cleanup();
     } else {
@@ -438,7 +489,8 @@
     if (run.hp <= 0) { run.hp = 0; return loseRun(); }
     // 4) New turn.
     b.turn++; b.maxMana = Math.min(8, b.maxMana + 1); b.mana = b.maxMana;
-    drawCard(); selectedHand = -1;
+    if (b.drawDenied) b.drawDenied = false; else drawCard();
+    selectedHand = -1;
     b.log = notes.slice(-3).join(' ') || 'The tide turns…';
     save(); render();
   }
@@ -600,6 +652,7 @@
 
   /* ---------------- Screenshot staging ---------------- */
   function stageShot(kind) {
+    shotStaged = true;
     run = { hp: 21, maxHp: 30, gold: 135,
       deck: STARTER.concat(['naga', 'garuda', 'sunda', 'bali', 'ternate']),
       depth: kind === 'boss' ? 7 : 4,
@@ -634,6 +687,9 @@
   /* ---------------- Boot ---------------- */
   function boot() {
     build();
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && root && !root.classList.contains('voy-hidden')) close();
+    });
     var shot = null;
     try { shot = new URLSearchParams(location.search).get('shot'); } catch (e) { /* ignore */ }
     if (shot === 'voyage' || shot === 'boss') stageShot(shot);
