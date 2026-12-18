@@ -4,7 +4,7 @@
 // forwards player intent (playCard / endTurn) back to the engine.
 
 import { ELEMENTS, CARDS, HEROES, CAPTAINS } from './data.js';
-import { createMatch, playCard, endTurn, aiTakeTurn, lanePower, tideElement } from './engine.js';
+import { createMatch, playCard, endTurn, aiTakeTurn, lanePower, tideElement, surgeElements, surgeBonus } from './engine.js';
 import { BADGES, dailySeed, dailyName, loadMeta, saveMeta, recordResult, CAMPAIGN_STOPS } from './meta.js';
 import { sfx, setMuted, startAmbience } from './audio.js';
 
@@ -314,7 +314,7 @@ select{background:#083350;color:var(--ink);border:1px solid var(--line);border-r
 .subtitle{font-size:.74rem;margin-top:2px}
 .tagline{margin:6px auto 2px;font-size:.96rem;max-width:880px}
 .chips{margin:8px 0 2px}.chip{padding:3px 12px;font-size:.85rem}
-h2.section{margin:11px 0 7px;font-size:.92rem}
+h2.section{margin:8px 0 6px;font-size:.92rem}
 .hero-row{gap:10px}
 .hero-card{position:relative;width:auto;min-height:0;padding:10px 14px}
 .hero-card.selected::after{content:none}
@@ -324,7 +324,7 @@ h2.section{margin:11px 0 7px;font-size:.92rem}
 .hero-card p{margin:4px 0 0}
 .hero-card .chip{position:absolute;top:10px;right:12px;padding:1px 10px;font-size:.78rem}
 .mode-grid{grid-template-columns:repeat(3,1fr);gap:10px}
-.mode-card{min-height:0;padding:11px 14px}
+.mode-card{min-height:0;padding:9px 14px}
 .mode-card .mode-icon{width:34px;height:34px;margin-bottom:5px;font-size:1.05rem}
 .mode-name{font-size:1.05rem;margin:2px 0 3px}
 .mode-card .small{line-height:1.35}
@@ -348,25 +348,52 @@ h2.section{margin:11px 0 7px;font-size:.92rem}
 .lane::before{content:none}
 .lane-head{font-size:.95rem}
 .lane-power{margin:2px 0;padding:2px 12px;font-size:.9rem}
-.lane-cards{min-height:64px;gap:6px}
+.lane-cards{min-height:72px;gap:7px}
 .lane-cards.foe{padding-bottom:5px;margin-bottom:5px}
-.mini-card{width:62px;padding:4px 3px 10px}
-.mini-card .pw{width:19px;height:19px;font-size:.75rem;right:-4px;bottom:-4px}
-.mini-card .g{font-size:1.3rem}
-.mini-card .n{font-size:.54rem;white-space:normal;overflow-wrap:break-word}
+.mini-card{width:76px;padding:5px 4px 11px}
+.mini-card .pw{width:21px;height:21px;font-size:.82rem;right:-4px;bottom:-4px}
+.mini-card .g{font-size:1.5rem}
+.mini-card .n{font-size:.64rem;white-space:normal;overflow-wrap:break-word;min-height:1.45em}
+.mini-card.surging{border-color:#f5c451;box-shadow:0 0 0 2px rgba(245,196,81,.75),0 0 16px rgba(245,196,81,.55)}
+/* Lane verdict glow: green when you lead the lane, red when the rival
+   does — readable at a glance in the battle screenshot. The gold
+   playable ring stays as an inset so both signals coexist. */
+.lane.winning{border-color:#34d399;box-shadow:0 0 22px rgba(52,211,153,.45),inset 0 0 0 1px rgba(52,211,153,.5)}
+.lane.losing{border-color:#f87171;box-shadow:0 0 22px rgba(248,113,113,.4),inset 0 0 0 1px rgba(248,113,113,.45)}
+.lane.playable.winning{box-shadow:0 0 0 2px rgba(245,196,81,.55),0 0 24px rgba(52,211,153,.55)}
+.lane.playable.losing{box-shadow:0 0 0 2px rgba(245,196,81,.55),0 0 24px rgba(248,113,113,.5)}
+.lane-power .foe,.lane-power .mine{font-weight:800;font-size:1.02rem}
+.surge-chip{display:inline-block;background:linear-gradient(180deg,#f5c451,#d97706);color:#231303;
+ border:1px solid #fde68a;border-radius:999px;padding:1px 10px;font-size:.72rem;font-weight:800;
+ letter-spacing:.04em;white-space:nowrap;box-shadow:0 0 14px rgba(245,196,81,.6)}
+.surge-chip.foe-surge{background:linear-gradient(180deg,#fca5a5,#b91c1c);color:#fff;border-color:#fecaca;
+ box-shadow:0 0 14px rgba(248,113,113,.55)}
 .empty-lane{padding:4px 2px;font-size:.8rem}
-.hand{min-height:0;padding:9px 10px 5px;margin:6px 0 2px;gap:9px}
-.game-card{width:104px;height:146px;min-height:146px;padding:6px 8px;gap:1px;border-width:2px;overflow:hidden}
+.hand{min-height:0;padding:8px 10px 4px;margin:5px 0 2px;gap:9px}
+.game-card{width:108px;height:161px;min-height:161px;padding:6px 8px;gap:2px;border-width:2px;overflow:hidden}
 .game-card:hover{transform:translateY(-4px)}
 .game-card.selected{transform:translateY(-8px) scale(1.03)}
-.cost{width:22px;height:22px;font-size:.82rem}
+.cost{width:22px;height:22px;font-size:.82rem;flex:none}
 .el-chip{font-size:.62rem;padding:1px 6px;white-space:nowrap}
-.card-glyph{font-size:1.4rem;line-height:1.05}
+.card-glyph{font-size:1.22rem;line-height:1.05}
 .card-name{font-size:.8rem;line-height:1.12}
-.card-text{font-size:.66rem;line-height:1.22;padding:3px 6px;min-height:0}
+.card-text{font-size:.66rem;line-height:1.22;padding:3px 6px;min-height:0;overflow:hidden;flex:1}
 .hand .card-flavor{display:none}
-.card-foot{font-size:.68rem;margin-top:auto}
-.power-badge{width:24px;height:24px;font-size:.88rem}
+/* Rarity is its own pill in a fixed footer row — it can never ride up
+   over the ability text, however long that text runs. */
+.card-foot{font-size:.68rem;margin-top:3px;flex:none;align-items:center}
+.rarity-pill{display:inline-block;border-radius:999px;padding:1px 8px;font-weight:800;
+ letter-spacing:.05em;text-transform:uppercase;font-size:.6rem;background:rgba(15,23,42,.22);color:#1e293b}
+.rarity-pill.rarity-rare{background:#0369a1;color:#e0f2fe}
+.rarity-pill.rarity-epic{background:#7e22ce;color:#f3e8ff}
+.rarity-pill.rarity-legendary{background:linear-gradient(90deg,#b45309,#f5c451);color:#231303}
+/* Sticker over the glyph corner, out of flow, so the ability text
+   below keeps its full height on tide-matching cards. */
+.tide-badge{position:absolute;top:31px;right:3px;transform:rotate(4deg);z-index:2;
+ background:linear-gradient(180deg,#f5c451,#d97706);color:#231303;
+ border:1px solid #fff7ed;border-radius:999px;padding:0 8px;font-size:.66rem;font-weight:800;
+ letter-spacing:.05em;box-shadow:0 2px 8px rgba(0,0,0,.4);white-space:nowrap}
+.power-badge{width:24px;height:24px;font-size:.88rem;flex:none}
 .controls{margin:7px 0 4px;gap:10px}
 .log-panel{max-height:60px;padding:7px 14px;font-size:.86rem;line-height:1.4}
 .damage-float{left:24px;right:auto;top:-9px;font-size:1.05rem;padding:0 8px;border-radius:999px;
@@ -379,7 +406,25 @@ h2.section{margin:11px 0 7px;font-size:.92rem}
 .badges-row{margin:8px 0}.badge{padding:8px 12px}.badge .g{font-size:1.4rem}
 .map-track{gap:10px;margin-top:10px}
 .stop{padding:12px}.stop .g{font-size:2rem}
-.end-wrap{padding:24px 18px}.end-glyph{font-size:3.6rem}
+.end-wrap{padding:16px 18px}.end-glyph{font-size:3rem}
+.title-strip{text-align:center;margin:7px auto 0;color:#fde68a;font-size:.92rem;letter-spacing:.08em}
+.title-strip b{color:var(--gold)}
+/* Victory relic + defeat debrief */
+.reward-row{display:flex;gap:18px;justify-content:center;align-items:center;flex-wrap:wrap;margin:6px 0 2px}
+.reward-card{text-align:center}
+.reward-card .game-card{width:134px;height:188px;min-height:188px;margin:0 auto;
+ box-shadow:0 0 26px rgba(245,196,81,.5),0 14px 28px rgba(0,0,0,.6)}
+.reward-card .card-flavor{display:none}
+.reward-card .card-glyph{font-size:1.9rem}
+.reward-card .card-name{font-size:.92rem}
+.reward-card .card-text{font-size:.72rem}
+.reward-caption{color:var(--gold);letter-spacing:.16em;text-transform:uppercase;font-size:.78rem;margin-bottom:7px}
+.debrief{max-width:560px;margin:10px auto 2px;background:rgba(2,15,26,.75);border:1px solid var(--line);
+ border-radius:14px;padding:12px 18px;text-align:left}
+.debrief .who{font-size:1.05rem;font-weight:700}
+.debrief .quote{font-style:italic;color:var(--muted)}
+.debrief .tip{margin-top:8px;background:rgba(245,196,81,.12);border:1px solid rgba(245,196,81,.45);
+ border-radius:10px;padding:8px 12px}
 @media(max-width:820px){.mode-grid{grid-template-columns:1fr 1fr}.hero-row{grid-template-columns:1fr}
  .tide-bar{flex-wrap:wrap}.game-card{width:96px}}
 `;
@@ -463,37 +508,66 @@ function badgeList(value) {
   return value.map((b) => (b && typeof b === 'object' ? b.id : b)).filter(Boolean);
 }
 
+// The relic shown on the victory screen when the album unlock pool is
+// exhausted: the strongest relic still standing in your lanes, else the
+// beaten captain's signature element at its highest rarity.
+function rewardRelicId() {
+  const rarityRank = { common: 0, rare: 1, epic: 2, legendary: 3 };
+  const standing = sideLanes(match, 'player').flat().map(entryCard).filter(Boolean);
+  if (standing.length) {
+    return standing.sort((a, b) =>
+      (rarityRank[b.rarity] || 0) - (rarityRank[a.rarity] || 0) || (b.power || 0) - (a.power || 0))[0].id;
+  }
+  const theme = captain().deckTheme;
+  const pool = (CARDS || []).filter((c) => !theme || theme === 'mixed' || c.element === theme);
+  const best = pool.sort((a, b) =>
+    (rarityRank[b.rarity] || 0) - (rarityRank[a.rarity] || 0) || (b.power || 0) - (a.power || 0))[0];
+  return best ? best.id : null;
+}
+
+// One concrete tactical lesson for the defeat screen, keyed to the
+// captain who beat you (their deck theme) so the rematch has a plan.
+function defeatTip(cap) {
+  const tips = {
+    ombak: 'Ombak captains heal and shield behind the tide. Save a Pierce relic for their hero, and strike hardest on Api tide rounds when their Ombak cards lose the +2.',
+    api: 'Api captains burn fast and pierce straight at your hero. Bank Shield early, and answer with Ombak relics — Ombak overcomes Api for +1 in every lane.',
+    daun: 'Daun captains outlast you with heals and banyan-sized shields. Build an Archipelago Surge (3+ of one element) to punch through, and play Api into their grove.',
+    batu: 'Batu captains are stone walls. Spread one element across all three lanes for an Archipelago Surge +3 in each, and let Daun relics crack their Batu for +1.',
+    mixed: 'Ratu Arus fields every element at once. Watch the tide dial, deny her third matching relic to break her Surge, and never leave a lane at 0.',
+  };
+  return tips[cap && cap.deckTheme] ||
+    'Build toward an Archipelago Surge — 3+ relics of one element give +3 to every lane holding it — and time your biggest card for its tide round.';
+}
+
 function finishMatch(win, reason) {
   if (resultRecorded) return;
   resultRecorded = true;
   const before = new Set(badgeList(meta.badges));
-  const result = {
-    win: !!win,
-    mode: matchConfig.mode,
-    captainId: matchConfig.captainId,
-    heroId: matchConfig.heroId,
-    difficulty: matchConfig.difficulty,
-    turn: match ? match.turn : 0,
-  };
-  // recordResult may return a fresh meta, mutate ours in place, or accept
-  // only the result object — try each shape once, never double-recording.
+  // meta.js recordResult(meta, {won, captainId, mode}) returns
+  // {meta, newBadges, unlockedCard}; captainId is the captain's index
+  // in CAPTAINS so campaign unlocks advance. Unpack that shape (and
+  // tolerate a bare meta) — exactly one recording, never two.
+  const captainIndex = (CAPTAINS || []).findIndex((c) => c.id === matchConfig.captainId);
   let recorded = false;
+  let unlockedCard = null;
+  let freshBadges = null;
   try {
-    const updated = recordResult(meta, result);
+    const updated = recordResult(meta, {
+      won: !!win,
+      captainId: captainIndex >= 0 ? captainIndex : matchConfig.captainId,
+      mode: matchConfig.mode,
+    });
     recorded = true;
-    if (updated && typeof updated === 'object' && ('wins' in updated || 'badges' in updated)) {
-      meta = { ...meta, ...updated, settings: { ...meta.settings, ...(updated.settings || {}) } };
+    if (updated && typeof updated === 'object') {
+      const nextMeta = updated.meta && typeof updated.meta === 'object' ? updated.meta : updated;
+      if ('wins' in nextMeta || 'badges' in nextMeta) {
+        meta = { ...meta, ...nextMeta, settings: { ...meta.settings, ...(nextMeta.settings || {}) } };
+      }
+      if (updated.unlockedCard) unlockedCard = updated.unlockedCard;
+      if (Array.isArray(updated.newBadges)) freshBadges = updated.newBadges;
     }
   } catch {
-    try {
-      const updated = recordResult(result);
-      recorded = true;
-      if (updated && typeof updated === 'object' && ('wins' in updated || 'badges' in updated)) {
-        meta = { ...meta, ...updated, settings: { ...meta.settings, ...(updated.settings || {}) } };
-      }
-    } catch {
-      recorded = false;
-    }
+    recorded = false;
   }
   if (!recorded) {
     if (win) meta.wins = (meta.wins || 0) + 1;
@@ -501,11 +575,12 @@ function finishMatch(win, reason) {
   }
   persistMeta();
   applySettings();
-  const newBadges = badgeList(meta.badges).filter((id) => !before.has(id));
+  const newBadges = freshBadges || badgeList(meta.badges).filter((id) => !before.has(id));
   endInfo = {
     win: !!win,
     reason: reason || '',
     newBadges,
+    unlockedCard: win ? unlockedCard || rewardRelicId() : null,
     stats: {
       turns: match ? match.turn || 1 : 1,
       playerHp: match ? Math.max(0, match.player.hp || 0) : 0,
@@ -647,9 +722,11 @@ function abilityLabel(card) {
   return key.charAt(0).toUpperCase() + key.slice(1);
 }
 
-function elChip(card) {
+function elChip(card, short) {
   const el = elementOf(card);
-  return `<span class="el-chip" style="background:${esc(el.color)}">${esc(el.glyph)} ${esc(el.label)}</span>`;
+  // Hand cards are narrow: "🌊 Ombak" fits, "🌊 Ombak · Tide" clips.
+  const label = short ? String(el.label).split('·')[0].trim() : el.label;
+  return `<span class="el-chip" style="background:${esc(el.color)}" title="${esc(el.label)}">${esc(el.glyph)} ${esc(label)}</span>`;
 }
 
 function gameCard(entry, opts = {}) {
@@ -669,12 +746,13 @@ function gameCard(entry, opts = {}) {
     ? `<div class="card-glyph">?</div><div class="card-name">Undiscovered Relic</div>
        <div class="card-text">Win duels and sail the campaign to reveal this card in your album.</div>
        <div class="card-foot"><span>${esc(card.rarity || '')}</span><span>🔒</span></div>`
-    : `<div class="card-top"><span class="cost" title="Energy cost">${esc(card.cost ?? 0)}</span>${elChip(card)}</div>
+    : `<div class="card-top"><span class="cost" title="Energy cost">${esc(card.cost ?? 0)}</span>${elChip(card, !opts.static)}</div>
        <div class="card-glyph">${esc(card.glyph || el.glyph)}</div>
        <div class="card-name">${esc(card.name)}</div>
+       ${opts.tide ? '<div class="tide-badge" title="Matches the current tide: +2 power in a lane">🌊 +2 TIDE</div>' : ''}
        <div class="card-text"><b>${esc(abilityLabel(card))}</b> — ${esc(card.text || '')}</div>
        ${card.flavor ? `<div class="card-flavor">“${esc(card.flavor)}”</div>` : ''}
-       <div class="card-foot"><span>${esc(card.rarity || 'common')}</span>
+       <div class="card-foot"><span class="rarity-pill rarity-${esc(String(card.rarity || 'common').toLowerCase())}">${esc(card.rarity || 'common')}</span>
        <span class="power-badge" title="Power">${esc(entryPower(entry))}</span></div>`;
   const bg = opts.locked
     ? 'linear-gradient(165deg,#334155,#0f172a)'
@@ -685,12 +763,13 @@ function gameCard(entry, opts = {}) {
     title="${esc(card.name)} — cost ${esc(card.cost ?? 0)}, power ${esc(entryPower(entry))}">${inner}</button>`;
 }
 
-function miniCard(entry) {
+function miniCard(entry, surgingElements) {
   const card = entryCard(entry);
   if (!card) return '';
   const el = elementOf(card);
-  return `<div class="mini-card" style="background:linear-gradient(165deg,${esc(el.color)},#fef9c3)"
-    title="${esc(card.name)} — ${esc(abilityLabel(card))}: ${esc(card.text || '')}">
+  const surging = Array.isArray(surgingElements) && surgingElements.includes(card.element);
+  return `<div class="mini-card ${surging ? 'surging' : ''}" style="background:linear-gradient(165deg,${esc(el.color)},#fef9c3)"
+    title="${esc(card.name)} — ${esc(abilityLabel(card))}: ${esc(card.text || '')}${surging ? ' · Archipelago Surge +3' : ''}">
     <div class="g">${esc(card.glyph || el.glyph)}</div><div class="n">${esc(card.name)}</div>
     <div class="pw">${esc(entryPower(entry))}</div></div>`;
 }
@@ -756,6 +835,10 @@ function howToPanel() {
       <p><b>The Tide:</b> every round the tide favors one element, shown on the tide dial with the next
       tide beside it. Cards matching the tide surge with extra power, so time your strongest relics.</p>
       <ul>${beats}</ul>
+      <p><b>🌊 Archipelago Surge:</b> field <b>3 or more relics of the same element</b> anywhere on your
+      board and they resonate — every lane holding that element gains <b>+3 power</b>, marked with a gold
+      <b>SURGE +3</b> chip. Spread one element across lanes to light up several at once. Captains can
+      surge too, so watch their board: breaking their third matching relic breaks the combo.</p>
       <p><b>Abilities</b> printed on each card trigger when played or when lanes clash — shields, surges,
       draws and strikes. Read the card: the relic always tells the truth.</p>
       <p><b>Modes:</b> sail the 5-captain Campaign, spar in a Quick Duel, ride the Daily Tide with today's
@@ -789,6 +872,7 @@ function titleScreen() {
   <div class="subtitle">Duel Relik Nusantara</div>
   <p class="tagline">Ride the living tide, command the relics of the archipelago,
     and out-duel the five captains who guard its shores.</p>
+  <div class="title-strip">🂠 <b>${esc((CARDS || []).length)} relics</b> &nbsp;•&nbsp; 🏴‍☠️ <b>${esc((CAPTAINS || []).length)} captains</b> &nbsp;•&nbsp; 🌅 <b>Daily Tide</b> &nbsp;•&nbsp; 🌊 <b>Archipelago Surge</b> combos</div>
   <div class="chips">
     <span class="chip">🏆 Wins <b>${esc(meta.wins || 0)}</b></span>
     <span class="chip">💀 Losses <b>${esc(meta.losses || 0)}</b></span>
@@ -935,26 +1019,44 @@ function battleScreen() {
   const upcoming = ELEMENTS[nextTide(match)] || {};
   const myEnergy = match[mine].energy || 0;
 
+  const mySurge = safe(() => surgeElements(match, mine), []);
+  const foeSurge = safe(() => surgeElements(match, foe), []);
   const lanes = [0, 1, 2]
     .map((lane) => {
       const foeCards = sideLanes(match, foe)[lane];
       const myCards = sideLanes(match, mine)[lane];
-      return `<div class="lane ${selectedUid ? 'playable' : ''}" data-action="play-lane" data-lane="${lane}"
-        role="button" tabindex="0" aria-label="${esc(LANE_NAMES[lane])} lane">
+      const myPower = powerOf(match, mine, lane);
+      const foePower = powerOf(match, foe, lane);
+      const verdict = myPower > foePower ? 'winning' : myPower < foePower ? 'losing' : 'tied';
+      const myBonus = safe(() => surgeBonus(match, mine, lane), 0);
+      const foeBonus = safe(() => surgeBonus(match, foe, lane), 0);
+      const surgeChips = [
+        foeBonus ? '<span class="surge-chip foe-surge" title="Rival Archipelago Surge: +3 in this lane">▲ SURGE +3</span>' : '',
+        myBonus ? '<span class="surge-chip" title="Archipelago Surge: 3+ matching relics on your board, +3 in this lane">🌊 SURGE +3</span>' : '',
+      ].join(' ');
+      return `<div class="lane ${selectedUid ? 'playable' : ''} ${verdict}" data-action="play-lane" data-lane="${lane}"
+        role="button" tabindex="0" aria-label="${esc(LANE_NAMES[lane])} lane, you ${esc(myPower)} versus rival ${esc(foePower)}">
         <div class="lane-head"><span>${esc(LANE_GLYPHS[lane])} ${esc(LANE_NAMES[lane])}</span>
         <span class="small">${'QWE'[lane]}</span></div>
-        <div class="lane-power"><span class="foe">▲ ${esc(powerOf(match, foe, lane))}</span>
-        <span class="mine">${esc(powerOf(match, mine, lane))} ▼</span></div>
-        <div class="lane-cards foe">${foeCards.length ? foeCards.map(miniCard).join('') : '<span class="empty-lane">open water…</span>'}</div>
-        <div class="lane-cards">${myCards.length ? myCards.map(miniCard).join('') : '<span class="empty-lane">your relics anchor here</span>'}</div>
+        <div class="lane-power"><span class="foe">▲ ${esc(foePower)}</span>
+        <span>${surgeChips}</span>
+        <span class="mine">${esc(myPower)} ▼</span></div>
+        <div class="lane-cards foe">${foeCards.length ? foeCards.map((e) => miniCard(e, foeSurge)).join('') : '<span class="empty-lane">open water…</span>'}</div>
+        <div class="lane-cards">${myCards.length ? myCards.map((e) => miniCard(e, mySurge)).join('') : '<span class="empty-lane">your relics anchor here</span>'}</div>
       </div>`;
     })
     .join('');
 
+  const tideKey = currentTide(match);
   const hand = (match[mine].hand || [])
-    .map((entry) =>
-      gameCard(entry, { energy: myEnergy, selected: entryUid(entry, '') === selectedUid }),
-    )
+    .map((entry) => {
+      const card = entryCard(entry);
+      return gameCard(entry, {
+        energy: myEnergy,
+        selected: entryUid(entry, '') === selectedUid,
+        tide: !!card && card.element === tideKey,
+      });
+    })
     .join('');
 
   const log = (match.log || []).slice(-3).map((line) => `<div>${esc(line)}</div>`).join('');
@@ -992,6 +1094,8 @@ function battleScreen() {
       matchConfig.mode === 'daily' ? '🌅 Daily Tide' :
       versus ? '🤝 Pass & Play' : '⚔️ Quick Duel',
     )}</span>
+    ${mySurge.length ? `<span class="surge-chip" title="Archipelago Surge active">🌊 Surge: ${esc(mySurge.map((el) => (ELEMENTS[el] || {}).label || el).join(' + '))}</span>` : ''}
+    ${foeSurge.length ? `<span class="surge-chip foe-surge" title="Rival Archipelago Surge active">▲ Rival Surge: ${esc(foeSurge.map((el) => (ELEMENTS[el] || {}).label || el).join(' + '))}</span>` : ''}
   </div>
   <div class="lanes">${lanes}</div>
   ${fighterBar({
@@ -1035,6 +1139,20 @@ function endScreen() {
     .join('');
   const nextId = info.win && matchConfig.mode === 'campaign' ? nextCaptainId() : null;
   const nextCap = nextId ? captainById.get(nextId) : null;
+  const cap = captain();
+  const versus = matchConfig.mode === 'versus';
+  const rewardCard = info.win && info.unlockedCard
+    ? `<div class="reward-card"><div class="reward-caption">🗝️ Relic claimed</div>
+       ${gameCard({ uid: info.unlockedCard, cardId: info.unlockedCard }, { static: true })}</div>`
+    : '';
+  const debrief = !info.win
+    ? `<div class="debrief">
+        <div class="who">${esc(versus ? '🤝 Player 2' : `${cap.glyph || '🏴‍☠️'} ${cap.name || 'The captain'}`)}
+          <span class="small">${esc(versus ? 'commands the tide this time' : cap.title || '')}</span></div>
+        ${!versus && cap.quote ? `<div class="quote">“${esc(cap.quote)}”</div>` : ''}
+        <div class="tip">🧭 <b>Captain's lesson:</b> ${esc(defeatTip(versus ? null : cap))}</div>
+      </div>`
+    : '';
   return `
   <div class="panel end-wrap">
     <div class="waves">≈ ≈ ≈ ≈ ≈</div>
@@ -1049,8 +1167,9 @@ function endScreen() {
       <span class="chip">🏆 Career wins <b>${esc(stats.wins ?? meta.wins ?? 0)}</b></span>
       <span class="chip">💀 Career losses <b>${esc(stats.losses ?? meta.losses ?? 0)}</b></span>
     </div>
-    ${rewards ? `<h2 class="section">Rewards</h2><div class="badges-row">${rewards}</div>` : ''}
-    ${info.win ? '<p class="small">Relics from this duel have been charted in your album.</p>' : '<p class="small">Study the tide dial, save a surge for the right round, and sail again.</p>'}
+    ${rewardCard || rewards ? `<h2 class="section">Rewards</h2><div class="reward-row">${rewardCard}${rewards ? `<div class="badges-row">${rewards}</div>` : ''}</div>` : ''}
+    ${debrief}
+    ${info.win ? '<p class="small">This relic has been charted in your album.</p>' : '<p class="small">Study the tide dial, save a surge for the right round, and sail again.</p>'}
     <div class="controls">
       ${nextCap ? `<button class="btn primary" data-action="next-captain" data-id="${esc(nextId)}">⛵ Next Captain: ${esc(nextCap.name)}</button>` : ''}
       <button class="btn ${nextCap ? '' : 'primary'}" data-action="play-again">↻ Play Again</button>
@@ -1217,7 +1336,7 @@ function shotBattle() {
   matchConfig = { mode: 'campaign', captainId: cap.id, heroId: selectedHeroId, difficulty: 'normal', seed: 'arus-shot' };
   match = makeMatch(matchConfig);
   const pick = (i) => (CARDS[i % CARDS.length] || {}).id;
-  const put = (uid, i) => ({ uid, cardId: pick(i) });
+  const put = (uid, i) => ({ uid, cardId: pick(i), power: (CARDS[i % CARDS.length] || {}).power || 0 });
   match.turn = 4;
   match.tideIndex = 1;
   match.player.hp = Math.max(1, (match.player.maxHp || 30) - 8);
@@ -1228,15 +1347,17 @@ function shotBattle() {
   match.player.maxEnergy = Math.max(6, match.player.maxEnergy || 0);
   match.enemy.energy = 2;
   match.enemy.maxEnergy = Math.max(6, match.enemy.maxEnergy || 0);
-  match.player.lanes = [[put('shot-p1', 0), put('shot-p2', 5)], [put('shot-p3', 9)], []];
+  // Three Ombak relics across the board (Harbor x2 + Lighthouse) light
+  // the Archipelago Surge: both lanes glow green with a SURGE +3 chip,
+  // while the Reef runs red. Api tide badges the two Api hand cards.
+  match.player.lanes = [[put('shot-p1', 0), put('shot-p2', 5)], [put('shot-p3', 9)], [put('shot-p4', 6)]];
   match.enemy.lanes = [[put('shot-e1', 3)], [put('shot-e2', 7), put('shot-e3', 11)], [put('shot-e4', 14)]];
   match.player.hand = [1, 4, 8, 12, 16, 20].map((i, n) => put(`shot-h${n + 1}`, i));
   match.enemy.hand = [2, 6, 10, 15].map((i, n) => put(`shot-x${n + 1}`, i));
   match.log = [
-    '🌊 Round 4 — the tide turns and the relics stir.',
-    `${(cardById.get(pick(9)) || {}).name || 'A relic'} anchors the Reef.`,
+    '🌊 Round 4 — the tide turns to Api · Ember.',
     `${cap.name || 'The captain'} raises a shield of woven rattan.`,
-    'The Lighthouse lane crackles with stored storm-light.',
+    '🌊 Archipelago Surge! Your Ombak relics resonate — Harbor & Lighthouse gain +3 power.',
     'Your move, sailor — the archipelago is watching.',
   ];
   selectedUid = 'shot-h2';
@@ -1253,6 +1374,7 @@ function shotEnd(win) {
       ? `${cap.name || 'The captain'} yields the relic. The archipelago breathes again.`
       : `${cap.name || 'The captain'} claims the relic this time. The tide will turn.`,
     newBadges: win && BADGES[0] ? [BADGES[0].id] : [],
+    unlockedCard: win ? 'ratu-selatan' : null,
     stats: { turns: 7, playerHp: win ? 14 : 0, enemyHp: win ? 0 : 9, wins: (meta.wins || 0) + (win ? 1 : 0), losses: meta.losses || 0 },
   };
   screen = 'end';

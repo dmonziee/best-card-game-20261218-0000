@@ -21,6 +21,12 @@ export { CARDS, ELEMENTS, HEROES, CAPTAINS };
 export const LANES = 3;
 export const LANE_CAPACITY = 4;
 
+// Archipelago Surge combo: field 3+ relics of one element anywhere on
+// your board and they resonate — every lane holding that element gains
+// +3 power. Applies identically to the player and the AI captain.
+export const SURGE_THRESHOLD = 3;
+export const SURGE_BONUS = 3;
+
 // Convenience lookup for UI layers (returns null instead of throwing).
 export function cardInfo(cardId) {
   return CARD_BY_ID[cardId] || null;
@@ -133,10 +139,39 @@ export function createMatch(options = {}) {
   return state;
 }
 
+// Elements currently surging for a side: 3+ cards of that element
+// spread anywhere across its three lanes. Returns element keys.
+export function surgeElements(state, side) {
+  if (!state || !state[side] || !Array.isArray(state[side].lanes)) return [];
+  const counts = {};
+  for (const laneCards of state[side].lanes) {
+    for (const entry of laneCards || []) {
+      const card = CARD_BY_ID[entry.cardId];
+      if (card) counts[card.element] = (counts[card.element] || 0) + 1;
+    }
+  }
+  return ELEMENT_ORDER.filter((el) => (counts[el] || 0) >= SURGE_THRESHOLD);
+}
+
+// Flat +3 for a lane that holds at least one surging-element card
+// (never stacks past +3, however many elements are surging).
+export function surgeBonus(state, side, lane) {
+  if (!state || !state[side] || !Array.isArray(state[side].lanes)) return 0;
+  if (!Number.isInteger(lane) || lane < 0 || lane >= LANES) return 0;
+  const surging = surgeElements(state, side);
+  if (!surging.length) return 0;
+  const holds = (state[side].lanes[lane] || []).some((entry) => {
+    const card = CARD_BY_ID[entry.cardId];
+    return card && surging.includes(card.element);
+  });
+  return holds ? SURGE_BONUS : 0;
+}
+
 // Effective power of one lane: printed (decayed) power + tide bonus (+2
 // for cards matching the current tide) + beats bonus (+1 when a card's
 // element beats the strongest rival card's element in that lane) +
-// the Tide Captain hero passive for the player's Ombak cards.
+// Archipelago Surge (+3, see above) + the Tide Captain hero passive
+// for the player's Ombak cards.
 export function lanePower(state, side, lane) {
   if (!state || !state[side] || !Array.isArray(state[side].lanes)) return 0;
   if (!Number.isInteger(lane) || lane < 0 || lane >= LANES) return 0;
@@ -158,7 +193,7 @@ export function lanePower(state, side, lane) {
     if (rivalElement && ELEMENTS[card.element] && ELEMENTS[card.element].beats === rivalElement) total += 1;
     if (side === "player" && state.heroId === "nakhoda" && card.element === "ombak") total += 1;
   }
-  return total;
+  return total + surgeBonus(state, side, lane);
 }
 
 function applyAbility(state, side, card) {
@@ -233,8 +268,13 @@ export function playCard(state, side, uid, lane) {
   me.energy -= card.cost;
   const playedUid = me.hand[index].uid;
   me.hand.splice(index, 1);
+  const surgingBefore = surgeElements(state, side).includes(card.element);
   me.lanes[lane].push({ uid: playedUid, cardId: card.id, power: card.power });
   log(state, `${side === "player" ? "You play" : "Rival plays"} ${card.glyph} ${card.name} to lane ${lane + 1}.`);
+  if (!surgingBefore && surgeElements(state, side).includes(card.element)) {
+    const el = ELEMENTS[card.element];
+    log(state, `🌊 Archipelago Surge! ${side === "player" ? "Your" : "Rival"} ${el.glyph} ${el.label} relics resonate — lanes holding ${el.label.split(" ")[0]} gain +${SURGE_BONUS} power.`);
+  }
   applyAbility(state, side, card);
   checkWinner(state);
   return { ok: true };
@@ -244,8 +284,12 @@ function resolveCombat(state) {
   for (let lane = 0; lane < LANES; lane++) {
     const p = lanePower(state, "player", lane);
     const e = lanePower(state, "enemy", lane);
+    const surgeNote = [
+      surgeBonus(state, "player", lane) ? `your Surge +${SURGE_BONUS}` : "",
+      surgeBonus(state, "enemy", lane) ? `rival Surge +${SURGE_BONUS}` : "",
+    ].filter(Boolean).join(", ");
     if (p === e) {
-      if (p > 0) log(state, `Lane ${lane + 1}: ${p} vs ${e} — locked.`);
+      if (p > 0) log(state, `Lane ${lane + 1}: ${p} vs ${e}${surgeNote ? ` (${surgeNote})` : ""} — locked.`);
       continue;
     }
     const loserSide = p > e ? "enemy" : "player";
@@ -255,7 +299,7 @@ function resolveCombat(state) {
     loser.shield -= absorbed;
     damage -= absorbed;
     loser.hp -= damage;
-    log(state, `Lane ${lane + 1}: ${p} vs ${e} — ${loserSide === "player" ? "you take" : "rival takes"} ${damage} damage${absorbed ? ` (${absorbed} shielded)` : ""}.`);
+    log(state, `Lane ${lane + 1}: ${p} vs ${e}${surgeNote ? ` (${surgeNote})` : ""} — ${loserSide === "player" ? "you take" : "rival takes"} ${damage} damage${absorbed ? ` (${absorbed} shielded)` : ""}.`);
     // Lanes resolve left to right; a knockout ends combat immediately,
     // so later lanes cannot turn a clean win into a mutual draw.
     checkWinner(state);
@@ -312,6 +356,15 @@ function scorePlay(state, card, lane) {
   }
   const abilityValue = { surge: 1.2, shield: 1.4, pierce: 2.2, heal: state.enemy.hp <= state.enemy.maxHp - 3 ? 1.8 : 0.4, storm: 1.6, draw: 1.5, none: 0 };
   score += abilityValue[card.ability] || 0;
+  // Archipelago Surge awareness: completing a 3-of-an-element board is
+  // worth the +3 it switches on; extending a surge into a fresh lane
+  // switches +3 on there too. (The bonus itself is symmetric — the
+  // player gets exactly the same combo.)
+  const boardCount = state.enemy.lanes.flat()
+    .filter((entry) => (CARD_BY_ID[entry.cardId] || {}).element === card.element).length;
+  if (boardCount === SURGE_THRESHOLD - 1) score += SURGE_BONUS;
+  else if (boardCount >= SURGE_THRESHOLD && surgeBonus(state, "enemy", lane) === 0) score += SURGE_BONUS - 0.5;
+  else if (boardCount === SURGE_THRESHOLD - 2) score += 0.7; // set up the combo
   // Prefer flipping a lane we are losing, and finishing a lane we lead.
   const diff = lanePower(state, "enemy", lane) - lanePower(state, "player", lane);
   if (diff < 0 && diff + score > 0) score += 2.5;       // swing the lane
