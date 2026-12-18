@@ -322,9 +322,40 @@
         '<span class="voy-node-tag">' + (state === 'active' ? '▶ SAIL HERE' :
           state === 'done' ? 'CLEARED' : n.type.toUpperCase()) + '</span></button>';
     }).join('');
+    /* Painted chart scenery behind the nodes: volcano island, palm
+       islet, sea-serpent humps and wave crests fill the empty sea. */
+    var scene = '<svg class="voy-scene" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+      '<g fill="#fff7d6" opacity=".7"><circle cx="420" cy="52" r="2"/><circle cx="640" cy="36" r="1.7"/>' +
+      '<circle cx="1020" cy="60" r="2"/><circle cx="300" cy="96" r="1.6"/></g>' +
+      '<path d="M-40 300 L52 168 L118 66 L152 108 L258 300 Z" fill="#0a3a56" opacity=".95"/>' +
+      '<path d="M100 92 L118 66 L138 94 L126 106 L117 92 L108 108 Z" fill="#ff7a3c"/>' +
+      '<path d="M118 108 q-8 56 2 106" fill="none" stroke="#ff7a3c" stroke-width="6" stroke-linecap="round" opacity=".85"/>' +
+      '<path d="M118 66 q-18 -34 2 -58" fill="none" stroke="#e8d8ff" stroke-width="10" stroke-linecap="round" opacity=".3"/>' +
+      '<ellipse cx="108" cy="304" rx="170" ry="18" fill="#7ff0d4" opacity=".16"/>' +
+      '<g stroke="#9fd0ee" stroke-width="3" fill="none" stroke-linecap="round" opacity=".75">' +
+      '<path d="M470 84 q12 -12 26 0 q14 -12 26 0"/><path d="M560 118 q10 -10 22 0 q12 -10 22 0"/></g>' +
+      '<g transform="translate(742 82)" fill="#ffd166" opacity=".85">' +
+      '<polygon points="0,-44 9,0 0,44 -9,0"/><polygon points="-44,0 0,9 44,0 0,-9"/>' +
+      '<circle r="7" fill="#fff3c4"/></g>' +
+      '<path d="M352 600 Q452 478 588 510 Q712 538 776 600 Z" fill="#0a3a56" opacity=".95"/>' +
+      '<path d="M352 600 Q452 478 588 510 Q712 538 776 600" fill="none" stroke="#d4af37" stroke-width="4" opacity=".55"/>' +
+      '<g stroke="#0f766e" stroke-width="8" fill="none" stroke-linecap="round">' +
+      '<path d="M512 548 q6 -52 -14 -86"/><path d="M628 556 q-4 -48 16 -78"/></g>' +
+      '<g stroke="#2dd4bf" stroke-width="7" fill="none" stroke-linecap="round">' +
+      '<path d="M498 462 q-40 -24 -68 -8 M498 462 q-10 -42 16 -64 M498 462 q32 -30 64 -18 M498 462 q42 -4 58 22"/>' +
+      '<path d="M644 478 q-38 -22 -64 -6 M644 478 q-6 -40 20 -60 M644 478 q32 -26 62 -14 M644 478 q40 0 54 24"/></g>' +
+      '<ellipse cx="566" cy="592" rx="220" ry="16" fill="#7ff0d4" opacity=".15"/>' +
+      '<g fill="none" stroke="#0e7490" stroke-width="17" stroke-linecap="round" opacity=".85">' +
+      '<path d="M838 586 q40 -62 92 -58 q50 4 62 58"/><path d="M1010 592 q34 -50 80 -46 q44 4 54 46"/></g>' +
+      '<g fill="#ffd166"><polygon points="884,522 898,494 904,526"/><polygon points="1048,540 1062,514 1068,544"/></g>' +
+      '<circle cx="1152" cy="528" r="17" fill="#0e7490"/><circle cx="1158" cy="524" r="3.4" fill="#fff7d6"/>' +
+      '<g fill="none" stroke="#7ff0d4" stroke-width="4" stroke-linecap="round" opacity=".5">' +
+      '<path d="M60 520 q36 -20 72 0 q36 20 72 0"/><path d="M240 562 q36 -20 72 0 q36 20 72 0"/>' +
+      '<path d="M880 150 q32 -18 64 0 q32 18 64 0"/><path d="M120 330 q30 -16 60 0 q30 16 60 0"/></g>' +
+      '</svg>';
     return shell('VOYAGE OF TIDES', 'Chart your course across the archipelago — node ' +
         Math.min(run.depth + 1, 8) + ' of 8 awaits',
-      '<div class="voy-map"><svg class="voy-routes" viewBox="0 0 100 100" preserveAspectRatio="none">' +
+      '<div class="voy-map">' + scene + '<svg class="voy-routes" viewBox="0 0 100 100" preserveAspectRatio="none">' +
         lines + '</svg>' + nodes +
         '<div class="voy-map-legend">⚔️ Battle &nbsp; 💀 Elite &nbsp; 🧭 Event &nbsp; 🏝️ Rest &nbsp; 🐙 Boss Raid</div>' +
       '</div>' +

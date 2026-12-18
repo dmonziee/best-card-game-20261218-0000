@@ -1,1 +1,1 @@
-{"shots": [{"name": "1-battle.jpg", "url": "/?shot=battle"}, {"name": "2-boss.jpg", "url": "/?shot=boss"}, {"name": "3-voyage.jpg", "url": "/?shot=voyage"}, {"name": "4-monsoon.jpg", "url": "/?shot=monsoon"}], "viewport": {"height": 800, "width": 1280}}
+{"shots":[{"name":"1-cover.jpg","url":"/?shot=cover"},{"name":"2-boss.jpg","url":"/?shot=boss"},{"name":"3-voyage.jpg","url":"/?shot=voyage"},{"name":"4-monsoon.jpg","url":"/?shot=monsoon"}],"viewport":{"height":800,"width":1280}}

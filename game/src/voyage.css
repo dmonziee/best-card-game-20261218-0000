@@ -26,6 +26,7 @@
 .voy-map{position:relative;height:min(56vh,520px);min-height:380px;overflow:hidden;border-radius:22px;
   border:2px solid #d4af378c;background:radial-gradient(500px 260px at 18% 20%,#14608cbf,transparent 65%),linear-gradient(160deg,#0a3a5c,#03182a)}
 .voy-routes{position:absolute;inset:0;width:100%;height:100%}
+.voy-scene{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .voy-route{stroke:#7fd4ff;stroke-width:.55;stroke-dasharray:1.6 1.3;fill:none;opacity:.75}
 .voy-route-alt{stroke:#d4af37;opacity:.38}
 .voy-route-done{stroke:#ffd968;stroke-dasharray:none;stroke-width:.8}

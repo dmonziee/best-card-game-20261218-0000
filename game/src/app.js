@@ -473,6 +473,80 @@ body.shot-battle .controls{margin:7px 0 0}
 body.shot-battle .controls .btn:not(.primary){display:none}
 body.shot-battle .controls .btn.primary{font-size:1.14rem;padding:9px 38px;border-radius:14px}
 body.shot-battle .controls + p.small,body.shot-battle .log-panel{display:none}
+/* v8 title poster: one legendary hero card owns the frame, the menu is a
+   compact rail beside it — every button below is a live mode, and
+   hero/settings continue under the fold. */
+.poster{position:relative;overflow:hidden;border-radius:28px;border:1px solid rgba(245,196,81,.55);
+ min-height:min(772px,calc(100vh - 34px));display:grid;grid-template-columns:minmax(430px,540px) 1fr;
+ background:radial-gradient(900px 560px at 82% 8%,rgba(45,212,191,.34),transparent 62%),
+ radial-gradient(760px 520px at 8% 108%,rgba(217,119,6,.30),transparent 60%),
+ linear-gradient(155deg,#07304a 0%,#04263c 46%,#02141f 100%);
+ box-shadow:0 30px 70px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.14)}
+.poster-scene{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.poster-left{position:relative;z-index:3;padding:40px 6px 30px 46px;display:flex;flex-direction:column}
+.poster-kicker{letter-spacing:.42em;font-size:.78rem;font-weight:700;color:#7ff0d4;text-transform:uppercase}
+#app .poster .logo{text-align:left;font-size:clamp(6rem,10vw,8.6rem);letter-spacing:.13em;
+ text-indent:0;margin:0;line-height:.98;
+ filter:drop-shadow(0 6px 22px rgba(0,0,0,.75)) drop-shadow(0 0 34px rgba(245,196,81,.35))}
+.poster-sub{letter-spacing:.5em;text-transform:uppercase;color:#fde68a;font-size:1.02rem;font-weight:700;
+ margin-top:8px;text-shadow:0 2px 12px #000}
+.poster-tag{font-style:italic;color:#eaf7ff;font-size:1.22rem;margin:13px 0 18px;max-width:460px;
+ line-height:1.35;text-shadow:0 2px 12px #000,0 0 22px rgba(2,20,31,.9)}
+.poster-menu{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:492px}
+.poster-menu .pm{position:relative;text-align:left;color:var(--ink);border-radius:15px;padding:12px 15px;
+ background:linear-gradient(160deg,rgba(13,64,96,.92),rgba(5,32,52,.94));border:1px solid rgba(125,211,252,.45);
+ font-size:1.04rem;font-weight:700;transition:transform .12s,border-color .12s,box-shadow .12s}
+.poster-menu .pm:hover{transform:translateY(-2px);border-color:var(--gold);box-shadow:0 10px 24px rgba(0,0,0,.5)}
+.poster-menu .pm small{display:block;font-weight:400;font-style:italic;color:var(--muted);font-size:.83rem;margin-top:2px}
+.poster-menu .pm-main{grid-column:1/-1;font-size:1.34rem;padding:15px 20px;color:#231303;border-color:#fde68a;
+ background:linear-gradient(180deg,#ffe9a8,#f5c451 55%,#d97706);box-shadow:0 12px 30px rgba(217,119,6,.45)}
+.poster-menu .pm-main small{color:#5b3a05}
+.poster-menu .pm-quick{display:flex;align-items:center;gap:8px}
+.poster-menu .pm-quick button{flex:1;background:none;border:0;color:inherit;font:inherit;font-weight:700;text-align:left;padding:0}
+.poster-menu .pm-quick select{font-size:.86rem;padding:4px 5px}
+.poster-stats{margin-top:auto;padding-top:18px;color:#fde68a;letter-spacing:.14em;font-size:.86rem;text-transform:uppercase}
+.poster-stats b{color:#fff}
+.poster-cards{position:relative;z-index:2;min-height:640px}
+.pcard{position:absolute;border-radius:26px;padding:11px;color:#fff;
+ background:linear-gradient(165deg,#ffe9a8,#b45309 38%,#f5c451 62%,#7c2d12);
+ box-shadow:0 34px 64px rgba(0,0,0,.72),0 0 54px rgba(245,196,81,.38)}
+.pcard-inner{position:relative;height:100%;border-radius:19px;overflow:hidden;background:#03222e;
+ box-shadow:inset 0 0 0 2px rgba(255,233,168,.65)}
+.pcard-art{display:block;width:100%;height:100%}
+.pcard-foil{position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.30) 47%,rgba(127,240,212,.18) 54%,transparent 68%)}
+.pcard-plate{position:absolute;left:0;right:0;bottom:0;padding:44px 22px 17px;text-align:center;
+ background:linear-gradient(180deg,transparent,rgba(1,18,26,.88) 46%,rgba(1,14,20,.97))}
+.pcard-name{font-size:1.72rem;font-weight:800;letter-spacing:.05em;line-height:1.12;
+ text-shadow:0 3px 14px #000}
+.pcard-meta{letter-spacing:.34em;font-size:.74rem;font-weight:700;color:#ffd166;margin-top:6px;text-transform:uppercase}
+.pcard-flavor{font-style:italic;color:#cdeffd;font-size:.94rem;margin-top:7px}
+.pcard-cost,.pcard-pow{position:absolute;z-index:4;display:grid;place-items:center;border-radius:50%;
+ font-weight:900;border:3px solid #fff7d6;box-shadow:0 8px 20px rgba(0,0,0,.6)}
+.pcard-cost{top:16px;left:16px;width:54px;height:54px;font-size:1.5rem;color:#04263c;
+ background:radial-gradient(circle at 35% 30%,#d9f7ff,#38bdf8 70%)}
+.pcard-pow{right:16px;bottom:16px;width:62px;height:62px;font-size:1.8rem;color:#231303;
+ background:radial-gradient(circle at 35% 30%,#fff3c4,#f5c451 72%)}
+.pcard-hero{width:min(500px,44vw);aspect-ratio:5/7.15;right:104px;top:26px;transform:rotate(2.5deg);z-index:3}
+.pcard-side{width:min(308px,28vw);aspect-ratio:5/7.15;top:172px;z-index:1;filter:saturate(.92) brightness(.86)}
+.pcard-side .pcard-name{font-size:1rem}
+.pcard-side .pcard-plate{padding:30px 12px 13px}
+.pcard-merapi{right:542px;transform:rotate(-13deg)}
+.pcard-merapi .pcard-plate{text-align:left;padding-left:16px}
+.pcard-naga{right:2px;transform:rotate(13deg)}
+.pcard-naga .pcard-art{transform:scaleX(-1)}
+.pcard-naga .pcard-plate{text-align:right;padding-right:36px}
+.poster-below{padding-top:6px}
+body.shot-cover #app{max-width:none;padding:12px}
+body.shot-cover .poster{min-height:calc(100vh - 24px)}
+body.shot-cover .poster-below{display:none}
+@media(max-width:980px){.poster{grid-template-columns:1fr;min-height:0}
+ .poster-left{padding:30px 26px 8px}.poster-cards{min-height:560px}
+ .pcard-hero{width:min(400px,74vw);right:50%;transform:translateX(50%) rotate(2deg);top:26px}
+ .pcard-merapi{right:auto;left:2%;top:110px}.pcard-naga{right:0;top:110px}
+ .poster-menu{max-width:none}}
+@media(max-width:560px){.poster-menu{grid-template-columns:1fr}.poster-cards{min-height:500px}
+ .pcard-side{display:none}#app .poster .logo{font-size:4.4rem}}
 `;
 document.head.appendChild(style);
 
@@ -909,6 +983,164 @@ function howToPanel() {
 
 /* ---------------- title screen ---------------- */
 
+// The poster fan: the Queen of the South Sea legendary at full size,
+// flanked by Sleeping Merapi and the Stone Naga. Pure inline SVG —
+// moon, crown, green silk ribbons and a curling great wave — so the
+// home screen itself is the cover art, no image assets needed.
+function posterCards() {
+  const queen = `
+  <svg class="pcard-art" viewBox="0 0 400 560" aria-hidden="true">
+    <defs>
+      <linearGradient id="qsky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#0a4a56"/><stop offset=".55" stop-color="#04303e"/>
+        <stop offset="1" stop-color="#02141c"/></linearGradient>
+      <linearGradient id="qwave" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#14b8a6"/><stop offset=".45" stop-color="#0e7490"/>
+        <stop offset="1" stop-color="#032b3a"/></linearGradient>
+      <linearGradient id="qgold" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff3c4"/><stop offset=".55" stop-color="#f5c451"/>
+        <stop offset="1" stop-color="#b45309"/></linearGradient>
+      <radialGradient id="qglow" cx=".5" cy=".5" r=".5">
+        <stop offset="0" stop-color="#7ff0d4" stop-opacity=".55"/>
+        <stop offset="1" stop-color="#7ff0d4" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="400" height="560" fill="url(#qsky)"/>
+    <circle cx="200" cy="300" r="215" fill="url(#qglow)"/>
+    <g fill="#fff7d6"><circle cx="42" cy="52" r="2.4"/><circle cx="118" cy="34" r="1.8"/>
+      <circle cx="330" cy="42" r="2.2"/><circle cx="368" cy="150" r="1.7"/>
+      <circle cx="30" cy="168" r="1.8"/><circle cx="86" cy="108" r="1.5"/></g>
+    <circle cx="298" cy="102" r="88" fill="#ffd166" opacity=".22"/>
+    <circle cx="298" cy="102" r="54" fill="#fff3c4"/>
+    <circle cx="282" cy="88" r="10" fill="#f0d9a0" opacity=".75"/>
+    <circle cx="316" cy="120" r="7" fill="#f0d9a0" opacity=".65"/>
+    <path d="M-14 352 L64 222 L112 278 L178 352 Z" fill="#03222e" opacity=".85"/>
+    <path d="M52 240 L64 222 L78 242 L68 250 L62 240 L56 252 Z" fill="#ff7a3c"/>
+    <path d="M150 168 C78 198 54 272 92 348" fill="none" stroke="#10b981"
+      stroke-width="17" stroke-linecap="round" opacity=".5"/>
+    <path d="M252 168 C322 196 348 268 314 342" fill="none" stroke="#10b981"
+      stroke-width="17" stroke-linecap="round" opacity=".45"/>
+    <path d="M150 168 C92 204 76 268 104 330" fill="none" stroke="#6ee7b7"
+      stroke-width="5" stroke-linecap="round" opacity=".7"/>
+    <ellipse cx="200" cy="128" rx="104" ry="76" fill="#ffd166" opacity=".24"/>
+    <polygon points="146,154 156,94 186,134 200,78 214,134 244,94 254,154" fill="url(#qgold)"/>
+    <rect x="146" y="154" width="108" height="17" rx="7" fill="url(#qgold)"/>
+    <circle cx="156" cy="90" r="8" fill="#ffe9a8"/><circle cx="200" cy="72" r="10" fill="#ffe9a8"/>
+    <circle cx="244" cy="90" r="8" fill="#ffe9a8"/>
+    <circle cx="176" cy="162" r="6" fill="#059669"/><circle cx="200" cy="162" r="7" fill="#dc2626"/>
+    <circle cx="224" cy="162" r="6" fill="#059669"/>
+    <path d="M-20 560 L-20 408 Q38 332 104 372 Q130 300 206 324 Q236 254 306 294
+      Q356 244 420 308 L420 560 Z" fill="url(#qwave)"/>
+    <path d="M-20 452 Q90 402 200 438 Q310 472 420 424 L420 560 L-20 560 Z"
+      fill="#075a70" opacity=".55"/>
+    <g fill="#e6fff8"><circle cx="34" cy="390" r="10"/><circle cx="66" cy="368" r="8"/>
+      <circle cx="98" cy="358" r="12"/><circle cx="132" cy="342" r="9"/>
+      <circle cx="168" cy="332" r="11"/><circle cx="206" cy="322" r="8"/>
+      <circle cx="240" cy="304" r="11"/><circle cx="274" cy="298" r="8"/>
+      <circle cx="306" cy="292" r="12"/><circle cx="342" cy="286" r="9"/>
+      <circle cx="376" cy="298" r="11"/></g>
+    <circle cx="214" cy="370" r="88" fill="#032733" opacity=".6"/>
+    <g fill="#a5f3fc"><path d="M128 300 q-34 -6 -48 16 q26 8 44 -2 Z"/>
+      <path d="M150 276 q-30 -16 -50 -2 q22 16 44 12 Z"/>
+      <path d="M300 282 q32 -14 50 2 q-24 14 -46 8 Z"/></g>
+    <path d="M112 446 C62 368 128 276 216 280 C294 284 334 350 300 408
+      C274 454 208 458 182 418 C162 388 184 352 216 354" fill="none"
+      stroke="#0f766e" stroke-width="30" stroke-linecap="round"/>
+    <path d="M112 446 C62 368 128 276 216 280 C294 284 334 350 300 408
+      C274 454 208 458 182 418 C162 388 184 352 216 354" fill="none"
+      stroke="#2dd4bf" stroke-width="19" stroke-linecap="round"/>
+    <path d="M112 446 C62 368 128 276 216 280 C294 284 334 350 300 408
+      C274 454 208 458 182 418 C162 388 184 352 216 354" fill="none"
+      stroke="#e0fbff" stroke-width="6" stroke-linecap="round" opacity=".9"/>
+    <g fill="#ffffff"><circle cx="148" cy="294" r="8"/><circle cx="176" cy="280" r="6"/>
+      <circle cx="206" cy="274" r="9"/><circle cx="238" cy="280" r="6"/>
+      <circle cx="264" cy="290" r="8"/><circle cx="120" cy="326" r="6"/>
+      <circle cx="308" cy="328" r="6"/><circle cx="92" cy="376" r="5"/>
+      <circle cx="330" cy="376" r="5"/></g>
+    <g><path d="M238 452 L338 452 L320 476 L256 476 Z" fill="#160b04"/>
+      <rect x="285" y="392" width="5" height="62" fill="#160b04"/>
+      <polygon points="294,396 294,448 334,448" fill="#fff3c4"/>
+      <polygon points="281,404 281,448 252,448" fill="#f5c451"/>
+      <circle cx="288" cy="388" r="6" fill="#ffd166"/></g>
+    <g fill="none" stroke="#7ff0d4" stroke-width="5" stroke-linecap="round" opacity=".55">
+      <path d="M-10 500 Q60 478 130 500 Q200 522 270 500 Q340 478 410 500"/>
+      <path d="M-10 532 Q70 512 150 532 Q230 552 310 532 Q360 520 410 532"/></g>
+  </svg>`;
+  const merapi = `
+  <svg class="pcard-art" viewBox="0 0 300 420" aria-hidden="true">
+    <defs><linearGradient id="msky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4a1530"/><stop offset=".6" stop-color="#2c1030"/>
+      <stop offset="1" stop-color="#12081c"/></linearGradient>
+      <linearGradient id="mlava" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd166"/><stop offset="1" stop-color="#e63b2e"/></linearGradient></defs>
+    <rect width="300" height="420" fill="url(#msky)"/>
+    <circle cx="238" cy="66" r="34" fill="#fff3c4" opacity=".92"/>
+    <g fill="#ffb59d"><circle cx="40" cy="60" r="2.4"/><circle cx="96" cy="38" r="1.8"/>
+      <circle cx="160" cy="70" r="2"/><circle cx="52" cy="130" r="1.7"/></g>
+    <path d="M150 96 q-22 -40 4 -64 q22 -20 8 -44" fill="none" stroke="#e8d8ff"
+      stroke-width="13" stroke-linecap="round" opacity=".34"/>
+    <path d="M-20 420 L96 176 L132 118 L168 118 L206 180 L320 420 Z" fill="#1d0f26"/>
+    <path d="M132 118 L168 118 L182 146 L162 158 L150 140 L136 156 L120 144 Z" fill="url(#mlava)"/>
+    <path d="M150 156 q-10 66 2 118 q10 46 -2 92" fill="none" stroke="#ff7a3c"
+      stroke-width="10" stroke-linecap="round"/>
+    <path d="M126 170 q-26 60 -18 118" fill="none" stroke="#e63b2e" stroke-width="6"
+      stroke-linecap="round" opacity=".85"/>
+    <path d="M178 172 q24 54 16 108" fill="none" stroke="#ff9a3c" stroke-width="6"
+      stroke-linecap="round" opacity=".85"/>
+    <g fill="#ffd166"><circle cx="104" cy="212" r="4"/><circle cx="198" cy="238" r="4.6"/>
+      <circle cx="82" cy="286" r="3.4"/><circle cx="222" cy="312" r="3.6"/>
+      <circle cx="150" cy="88" r="4"/></g>
+    <path d="M-10 420 L-10 378 Q70 350 150 376 Q230 402 310 372 L310 420 Z" fill="#0d0616"/>
+  </svg>`;
+  const naga = `
+  <svg class="pcard-art" viewBox="0 0 300 420" aria-hidden="true">
+    <defs><linearGradient id="nsky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#123a2a"/><stop offset=".6" stop-color="#0a2a24"/>
+      <stop offset="1" stop-color="#04150f"/></linearGradient></defs>
+    <rect width="300" height="420" fill="url(#nsky)"/>
+    <circle cx="62" cy="64" r="36" fill="#e9ffd9" opacity=".9"/>
+    <g fill="#d9f99d"><circle cx="150" cy="44" r="2.2"/><circle cx="224" cy="66" r="1.8"/>
+      <circle cx="262" cy="128" r="2.2"/><circle cx="36" cy="150" r="1.7"/></g>
+    <path d="M86 430 C86 336 214 344 208 258 C202 182 92 196 102 112" fill="none"
+      stroke="#065f46" stroke-width="40" stroke-linecap="round"/>
+    <path d="M86 430 C86 336 214 344 208 258 C202 182 92 196 102 112" fill="none"
+      stroke="#10b981" stroke-width="26" stroke-linecap="round"/>
+    <path d="M86 430 C86 336 214 344 208 258 C202 182 92 196 102 112" fill="none"
+      stroke="#a7f3d0" stroke-width="26" stroke-dasharray="3 30" stroke-linecap="round" opacity=".55"/>
+    <g fill="#f5c451"><polygon points="126,96 150,64 140,104"/>
+      <polygon points="104,84 112,48 128,88"/><polygon points="196,214 228,196 214,234"/>
+      <polygon points="222,300 254,288 232,322"/></g>
+    <polygon points="102,128 66,92 104,66 152,78 158,118 126,140" fill="#059669"/>
+    <polygon points="70,96 38,112 68,122" fill="#047857"/>
+    <path d="M46 114 q-22 4 -30 18 M46 114 q-20 -6 -34 2" stroke="#dc2626"
+      stroke-width="5" fill="none" stroke-linecap="round"/>
+    <circle cx="108" cy="94" r="9" fill="#fff7d6"/><circle cx="110" cy="94" r="4.4" fill="#160b04"/>
+    <g fill="#fff7d6"><polygon points="74,120 84,120 79,136"/>
+      <polygon points="96,126 106,124 101,140"/></g>
+    <g fill="#02120c"><rect x="34" y="330" width="26" height="90"/>
+      <rect x="240" y="330" width="26" height="90"/>
+      <polygon points="18,332 150,296 282,332 262,348 150,320 38,348"/></g>
+    <path d="M-10 420 L-10 392 Q75 368 150 390 Q225 412 310 388 L310 420 Z" fill="#02120c"/>
+  </svg>`;
+  return `
+  <div class="poster-cards" aria-hidden="true">
+    <div class="pcard pcard-side pcard-merapi"><div class="pcard-inner">${merapi}
+      <div class="pcard-foil"></div>
+      <div class="pcard-plate"><div class="pcard-name">Sleeping Merapi</div>
+      <div class="pcard-meta">Legendary · Api</div></div></div></div>
+    <div class="pcard pcard-side pcard-naga"><div class="pcard-inner">${naga}
+      <div class="pcard-foil"></div>
+      <div class="pcard-plate"><div class="pcard-name">Stone Naga</div>
+      <div class="pcard-meta">Epic · Batu</div></div></div></div>
+    <div class="pcard pcard-hero"><div class="pcard-inner">${queen}
+      <div class="pcard-foil"></div>
+      <span class="pcard-cost">6</span><span class="pcard-pow">9</span>
+      <div class="pcard-plate"><div class="pcard-name">Queen of the<br>South Sea</div>
+      <div class="pcard-meta">Legendary · Ombak</div>
+      <div class="pcard-flavor">“Green silk, salt wind — and a debt no sailor forgets.”</div>
+      </div></div></div>
+  </div>`;
+}
+
 function titleScreen() {
   const dailyLabel = safe(() => dailyName(dailySeed()), 'Daily Tide');
   const badgeCount = badgeList(meta.badges).length;
@@ -925,12 +1157,60 @@ function titleScreen() {
     )
     .join('');
   return `
-  <div class="waves">≈ ≈ ≈ ≈ ≈</div>
-  <h1 class="logo">ARUS</h1>
-  <div class="subtitle">Duel Relik Nusantara</div>
-  <p class="tagline">Ride the living tide, command the relics of the archipelago,
-    and out-duel the five captains who guard its shores.</p>
-  <div class="title-strip">🂠 <b>${esc((CARDS || []).length)} relics</b> &nbsp;•&nbsp; 🏴‍☠️ <b>${esc((CAPTAINS || []).length)} captains</b> &nbsp;•&nbsp; 🌅 <b>Daily Tide</b> &nbsp;•&nbsp; 🌊 <b>Archipelago Surge</b> combos</div>
+  <section class="poster">
+    <svg class="poster-scene" viewBox="0 0 1280 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g fill="#fff7d6"><circle cx="90" cy="70" r="2.2"/><circle cx="300" cy="46" r="1.7"/>
+        <circle cx="560" cy="88" r="2"/><circle cx="760" cy="40" r="1.6"/>
+        <circle cx="1180" cy="210" r="2"/><circle cx="180" cy="180" r="1.5"/></g>
+      <path d="M-30 800 L110 470 L196 356 L238 300 L286 362 L400 560 L470 800 Z"
+        fill="#041e30" opacity=".72"/>
+      <path d="M218 326 L238 300 L260 328 L246 340 L238 328 L228 342 Z" fill="#ff7a3c" opacity=".9"/>
+      <path d="M238 342 q-8 70 4 128" fill="none" stroke="#ff7a3c" stroke-width="6"
+        stroke-linecap="round" opacity=".65"/>
+      <path d="M0 800 L0 716 Q180 664 360 712 Q540 758 720 708 Q900 660 1080 710
+        Q1180 736 1280 706 L1280 800 Z" fill="#06304a" opacity=".8"/>
+      <path d="M0 800 L0 756 Q220 710 440 754 Q660 796 880 750 Q1080 710 1280 752
+        L1280 800 Z" fill="#032033" opacity=".92"/>
+      <path d="M0 718 Q180 666 360 714 Q540 760 720 710 Q900 662 1080 712 Q1180 738 1280 708"
+        fill="none" stroke="#7ff0d4" stroke-width="4" opacity=".45"/>
+    </svg>
+    <div class="poster-left">
+      <div class="poster-kicker">⚓ The tide is alive</div>
+      <h1 class="logo">ARUS</h1>
+      <div class="poster-sub">Duel Relik Nusantara</div>
+      <p class="poster-tag">Command the relics of the archipelago.
+        Ride the living tide — or be swept away.</p>
+      <nav class="poster-menu" aria-label="Game modes">
+        <button type="button" class="pm pm-main" data-action="goto-campaign">
+          ⚔️ Campaign<small>Five captains guard five harbors. Take them all.</small></button>
+        <button type="button" class="pm" data-action="open-voyage">⚓ Voyage of Tides
+          <small>Roguelike draft run · Boss Raid</small></button>
+        <button type="button" class="pm" data-action="open-monsoon">🌩️ Monsoon Season
+          <small>7 storm days · Day 7: Raja Badai</small></button>
+        <div class="pm pm-quick">
+          <button type="button" data-action="start-quick">⚔️ Quick Duel
+            <small>One duel vs a rival captain</small></button>
+          <select id="difficulty-select" aria-label="Difficulty">
+            ${['easy', 'normal', 'hard'].map((d) => `<option value="${d}" ${d === difficulty ? 'selected' : ''}>${d[0].toUpperCase() + d.slice(1)}</option>`).join('')}
+          </select>
+        </div>
+        <button type="button" class="pm" data-action="start-daily">🌅 Daily Tide
+          <small>${esc(dailyLabel)} — today's shared seed</small></button>
+        <button type="button" class="pm" data-action="start-versus">🤝 Pass &amp; Play
+          <small>Two humans, one device</small></button>
+        <button type="button" class="pm" data-action="open-puzzle">🧩 Daily Puzzle
+          <small>One perfect turn, graded</small></button>
+        <button type="button" class="pm" data-action="goto-album">📖 Relic Album
+          <small>${esc(idSet(meta.collection).size)} of ${esc((CARDS || []).length)} relics found</small></button>
+        <button type="button" class="pm" data-action="open-how">🧭 How to Play
+          <small>Lanes, tides &amp; the perfect turn</small></button>
+      </nav>
+      <div class="poster-stats"><b>${esc((CARDS || []).length)} relics</b> ·
+        <b>${esc((CAPTAINS || []).length)} captains</b> · 🏆 <b>${esc(meta.wins || 0)} wins</b></div>
+    </div>
+    ${posterCards()}
+  </section>
+  <div class="poster-below">
   <div class="chips">
     <span class="chip">🏆 Wins <b>${esc(meta.wins || 0)}</b></span>
     <span class="chip">💀 Losses <b>${esc(meta.losses || 0)}</b></span>
@@ -940,51 +1220,10 @@ function titleScreen() {
 
   <h2 class="section">Choose your hero</h2>
   <div class="hero-row">${heroes}</div>
-
-  <h2 class="section">Set sail</h2>
-  <div class="mode-grid">
-    <button type="button" class="mode-card" data-action="goto-campaign">
-      <div class="mode-icon">🗺️</div><div class="mode-name">Campaign</div>
-      <div class="small">Sail five harbors and duel the captains who guard the relics, one tide at a time.</div>
-    </button>
-    <div class="mode-card">
-      <div class="mode-icon">⚔️</div><div class="mode-name">Quick Duel vs AI</div>
-      <div class="small">A single duel against a rival captain. Pick your storm:</div>
-      <div class="quick-row"><label class="small">Difficulty
-        <select id="difficulty-select" aria-label="Difficulty">
-          ${['easy', 'normal', 'hard'].map((d) => `<option value="${d}" ${d === difficulty ? 'selected' : ''}>${d[0].toUpperCase() + d.slice(1)}</option>`).join('')}
-        </select></label>
-      <button type="button" class="btn primary" data-action="start-quick">⚔️ Duel now</button></div>
-    </div>
-    <button type="button" class="mode-card" data-action="start-daily">
-      <div class="mode-icon">🌅</div><div class="mode-name">Daily Tide</div>
-      <div class="small">${esc(dailyLabel)} — today's shared seed. Same tide for every sailor, one legend to write.</div>
-    </button>
-    <button type="button" class="mode-card" data-action="start-versus">
-      <div class="mode-icon">🤝</div><div class="mode-name">Pass &amp; Play</div>
-      <div class="small">Two humans, one device. Take your turn, pass it over, and let the lanes decide.</div>
-    </button>
-    <button type="button" class="mode-card" data-action="open-puzzle">
-      <div class="mode-icon">🧩</div><div class="mode-name">Daily Puzzle</div>
-      <div class="small">One perfect turn against today's shared board. Hit the damage target, chase ⭐⭐⭐, keep the streak alive.</div>
-    </button>
-    <button type="button" class="mode-card" data-action="open-monsoon">
-      <div class="mode-icon">🌩️</div><div class="mode-name">Monsoon Season</div>
-      <div class="small">Seven days of rising storm: weather rewrites a duel rule daily, wins claim a passive relic 1-from-3, HP carries over — and Day 7 is 👑 Raja Badai, the Storm King.</div>
-    </button>
-    <button type="button" class="mode-card" data-action="goto-album">
-      <div class="mode-icon">📖</div><div class="mode-name">Relic Album</div>
-      <div class="small">Every relic you have discovered, and the silhouettes still waiting beyond the reef.</div>
-    </button>
-    <button type="button" class="mode-card" data-action="open-how">
-      <div class="mode-icon">🧭</div><div class="mode-name">How to Play</div>
-      <div class="small">Lanes, tides, elements and the art of the perfect turn — in one short chart.</div>
-    </button>
-  </div>
-
   <h2 class="section">Settings</h2>
   ${settingsToggles()}
-  <p class="small" style="text-align:center;margin:8px 0 0">≈ ARUS · a duel of tides and relics ≈</p>`;
+  <p class="small" style="text-align:center;margin:8px 0 0">≈ ARUS · a duel of tides and relics ≈</p>
+  </div>`;
 }
 
 /* ---------------- campaign map ---------------- */
@@ -1382,6 +1621,14 @@ function handleAction(action, el) {
     case 'play-again':
       startMatch({ ...matchConfig });
       break;
+    case 'open-voyage':
+      playSfx('click');
+      if (window.ARUS_VOYAGE && typeof window.ARUS_VOYAGE.open === 'function') {
+        window.ARUS_VOYAGE.open();
+      } else {
+        toast('⚓ The Voyage is still loading — try again in a breath.');
+      }
+      break;
     case 'open-puzzle':
       playSfx('click');
       if (window.ARUS_PUZZLE && typeof window.ARUS_PUZZLE.open === 'function') {
@@ -1524,7 +1771,8 @@ function shotEnd(win) {
 }
 
 applySettings();
-if (shot === 'battle') { document.body.classList.add('shot-battle'); shotBattle(); }
+if (shot === 'cover') { document.body.classList.add('shot-cover'); screen = 'title'; }
+else if (shot === 'battle') { document.body.classList.add('shot-battle'); shotBattle(); }
 else if (shot === 'campaign') screen = 'campaign';
 else if (shot === 'victory') shotEnd(true);
 else if (shot === 'defeat') shotEnd(false);

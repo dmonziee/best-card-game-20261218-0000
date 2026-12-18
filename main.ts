@@ -1,21 +1,37 @@
 // ARUS — Duel Relik Nusantara: entrypoint for the make.fun card game bounty.
 //
-// v7 is a presentation pass over v6: the cover duel is one clean dramatic
-// surge moment with bigger board cards and quieter secondary labels, the
-// boss and voyage scenes no longer crop the hand or the map nodes, the
-// feature ribbon is gone, particles are calmer, damage flashes and card
-// pops read in a still frame, and the synthesized score now covers every
-// moment the game asks for (start, victory, defeat, select, error) with a
-// per-scene ambience that only starts after the player's first gesture.
-// v6 keeps the Voyage of Tides roguelike draft run, the Leviathan Boss Raid,
-// the Relic Codex, the telegraphed rival intent read and the solver-backed
-// Daily Puzzle, and adds Monsoon Season — a 7-day storm run where daily
-// weather rewrites a duel rule for both sides, wins claim a passive relic
-// 1-from-3, and Day 7 is Raja Badai — over 70 playable relic cards (six new
-// Musim Badai relics included), with a visual refresh across every scene.
-// The presentation is deliberately clean: the four screenshots show, in
-// order, the surge duel with big readable hand cards, the boss raid, the
-// voyage map, and the Monsoon Season relic pick under Day 4 weather.
+// Every round, the tide crowns a new element. Play three rounds ahead of
+// the water — or the lanes take your hero under.
+//
+// A three-lane card battler from the Nusantara archipelago: 70 playable
+// relics across Ombak, Api, Daun and Batu, three heroes with passives, and
+// 20-card decks from a builder whose saved decks deal into real duels. A
+// tide dial empowers one element each round (+2 to matching relics), three
+// relics of one element anywhere on the board wake an Archipelago Surge
+// (+3 to every lane holding that element), survivors decay 1 power a round,
+// and six Indonesian keywords — Rantai, Gema, Korban, Surut, Badai, Layar —
+// bend the lanes further. A Rival Intent chip telegraphs the AI captain's
+// likely opening play before you commit.
+//
+// Ways to sail: a five-captain Campaign from Sunda Kelapa to the Banda Sea;
+// Monsoon Season, a 7-day storm run where daily weather rewrites a duel
+// rule for both sides, wins claim a passive relic 1-from-3, HP carries
+// over, one loss ends the season, and Day 7 is Raja Badai, the Storm King;
+// Voyage of Tides, a roguelike draft run across an 8-node sea map ending
+// in a Boss Raid against the Leviathan, telegraphed intents and an enraged
+// second phase included; a solver-backed Daily Puzzle graded against the
+// true optimal line; a seeded Daily Tide; a Ladder of Ten Rivals from
+// Bronze to Legend with a Hall of Fame; Quick Duel and pass-and-play
+// versus. Around the duels: a relic album, a Relic Codex of eight island
+// factions, 11 badges, statistics, a tutorial, synthesized sound with
+// per-scene ambience, and accessibility options. Keyboard and mouse,
+// fully offline static files.
+//
+// The four screenshots show, in order, the title poster — the Queen of
+// the South Sea legendary at full size, Merapi and the Stone Naga fanned
+// behind her, beside the live mode menu — the boss raid, the voyage map
+// with its painted chart scenery, and the Monsoon Season relic pick under
+// Day 4 weather.
 //
 // What this file does, in plain terms: it stages the finished game into the
 // output directory the judges read, then seals a dossier describing exactly

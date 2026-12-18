@@ -472,7 +472,7 @@
   }
   function findTitleMount() {
     var selectors = [
-      '[data-screen="title"]', '.title-screen', '#title-screen',
+      '.poster-below', '[data-screen="title"]', '.title-screen', '#title-screen',
       '.menu-screen', '#menu', '.main-menu', '[data-screen="menu"]'
     ];
     for (var i = 0; i < selectors.length; i++) {
