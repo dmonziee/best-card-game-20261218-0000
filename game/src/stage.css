@@ -385,3 +385,73 @@ body.shot-battle .controls .btn.primary { padding: 7px 48px; }
 body.shot-battle .mini-card { width: 127px; }
 body.shot-battle .mini-card .g { font-size: 1.92rem; }
 body.shot-battle .mini-card .n { font-size: .82rem; }
+
+/* ================================================================
+   ARUS v7 — cover = SATU momen dramatis (standar monsoon: gelap,
+   bersih, hierarki 2 detik). Board jadi hero, hand pendukung,
+   label sekunder diredupkan. Hanya shot-battle; gameplay utuh.
+   ================================================================ */
+body.shot-battle #app::before { font-size: 1.5rem; letter-spacing: .34em; margin-bottom: 2px; }
+/* bar petarung: nama + HP bicara, sisanya bisik */
+body.shot-battle .fighter-bar { padding: 2px 16px; margin: 2px 0; }
+body.shot-battle .fighter-name { font-size: 1.22rem; }
+body.shot-battle .fighter-name .small, body.shot-battle .fighter-main .small {
+  opacity: .62; font-size: .88rem; font-weight: 700; }
+body.shot-battle .card-back { opacity: .5; width: 24px; height: 34px; }
+body.shot-battle .pips { opacity: .85; }
+/* damage −5: angka dramatis terbaca statis */
+body.shot-battle .damage-float { font-size: 1.55rem; font-weight: 900; top: -17px; left: 2px;
+  padding: 1px 14px; border-width: 2px; animation: none; opacity: 1;
+  box-shadow: 0 0 22px rgba(248,113,113,.8), 0 8px 18px rgba(0,0,0,.55); }
+/* tide: Round + next diredupkan, SURGE jadi bintang */
+body.shot-battle .tide-bar { margin: 4px 0 5px; }
+body.shot-battle .tide-bar > .chip { opacity: .6; font-size: .88rem; padding: 3px 14px; }
+body.shot-battle .tide-dial { font-size: .98rem; padding: 4px 18px; }
+body.shot-battle .tide-dial .next { opacity: .55; }
+body.shot-battle .tide-bar .surge-chip { font-size: 1.22rem; padding: 7px 26px;
+  box-shadow: 0 0 0 3px rgba(255,243,196,.55), 0 0 44px rgba(255,209,102,.95), 0 10px 22px rgba(0,0,0,.5); }
+/* lane: cahaya tengah + lantai glow mengisi ruang kosong */
+body.shot-battle .lane { padding: 7px 12px 9px; }
+body.shot-battle .lane::before { content: ""; position: absolute; inset: 0; z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 72% 46% at 50% 58%, rgba(127,240,212,.20), transparent 70%),
+              radial-gradient(ellipse 90% 30% at 50% 104%, rgba(255,209,102,.22), transparent 72%); }
+body.shot-battle .lane.winning::before {
+  background: radial-gradient(ellipse 76% 52% at 50% 56%, rgba(255,209,102,.34), transparent 72%),
+              radial-gradient(ellipse 92% 32% at 50% 104%, rgba(255,209,102,.4), transparent 72%); }
+body.shot-battle .lane > * { position: relative; z-index: 1; }
+body.shot-battle .lane-head { font-size: 1rem; letter-spacing: .26em; opacity: .88; }
+body.shot-battle .lane-power { font-size: 1.5rem; margin: 3px 0 7px; padding: 1px 18px;
+  background: rgba(3,18,32,.55); border-color: rgba(255,209,102,.35); }
+body.shot-battle .lane-power .surge-chip { font-size: 1.02rem; padding: 4px 18px; }
+body.shot-battle .lane-cards { min-height: 0; gap: 14px; }
+body.shot-battle .lane-cards.foe { padding-bottom: 9px; margin-bottom: 9px; }
+/* kartu board BESAR: hero cover */
+body.shot-battle .mini-card { width: 148px; padding: 7px 7px 13px; border-radius: 16px; }
+body.shot-battle .mini-card .g { font-size: 2.18rem; line-height: 1.06; }
+body.shot-battle .mini-card .n { font-size: .87rem; line-height: 1.14; min-height: 1.3em; padding: 0 24px 0 2px; }
+body.shot-battle .mini-card .pw { width: 42px; height: 42px; font-size: 1.42rem; right: -9px; bottom: -9px; }
+/* surging: ring denyut terbaca di frame statis */
+body.shot-battle .mini-card.surging { transform: scale(1.05); z-index: 2; }
+body.shot-battle .mini-card.surging::after { content: ""; position: absolute; inset: -11px;
+  border-radius: 22px; border: 3px solid rgba(255,224,138,.9); pointer-events: none;
+  box-shadow: 0 0 26px rgba(255,209,102,.85), inset 0 0 18px rgba(255,209,102,.45);
+  animation: arus-surge-ring 1.5s ease-in-out infinite; }
+@keyframes arus-surge-ring { 50% { inset: -16px; opacity: .55; } }
+/* hand: pendukung rapi, tidak menyaingi board */
+body.shot-battle .hand { padding: 7px 12px 6px; margin-top: 4px; gap: 11px; }
+body.shot-battle .game-card { width: 184px; height: 156px; min-height: 156px; padding: 7px 10px; gap: 3px; }
+body.shot-battle .game-card .card-glyph { height: 40px; font-size: 2.3rem; flex: none; }
+body.shot-battle .game-card .card-name { font-size: 1.1rem; flex: none; }
+/* cover: teks aturan disembunyikan, jendela art + nama + power bicara */
+body.shot-battle .game-card .card-text { display: none; }
+body.shot-battle .game-card .cost { width: 33px; height: 33px; font-size: 1.05rem; }
+body.shot-battle .game-card .el-chip { font-size: .8rem; padding: 2px 10px; opacity: .92; }
+body.shot-battle .game-card .power-badge { width: 38px; height: 38px; font-size: 1.2rem; }
+body.shot-battle .game-card .rarity-pill { font-size: .72rem; padding: 2px 11px; opacity: .95; }
+body.shot-battle .controls { margin: 6px 0 0; }
+body.shot-battle .controls .btn.primary { font-size: 1.22rem; padding: 8px 54px; }
+@media (prefers-reduced-motion: reduce) {
+  body.shot-battle .mini-card.surging::after { animation: none !important; }
+}
+body.reduced-motion.shot-battle .mini-card.surging::after { animation: none !important; }

@@ -1,8 +1,9 @@
 /* ARUS — fx.css · lapisan polish visual (self-contained, offline, tanpa aset eksternal)
-   Dimuat SETELAH style.css; semua override halus + spesifik (#app …) supaya
-   menang dari <style> inline app.js tanpa merombak style.css.
+   Dimuat SETELAH style.css; override halus + spesifik supaya menang dari
+   <style> inline app.js tanpa merombak style.css.
    Lapisan: canvas ambient (z0) < #app (z1) < god-rays/vignette (z40)
-   < overlay modal (z50) < confetti (z70). Semua pointer-events:none. */
+   < overlay modal (z50) < confetti (z70). Semua pointer-events:none.
+   Tanpa label/ribbon tambahan: juice dari cahaya, glow, dan gerak saja. */
 
 /* ---------- lapisan atmosfer ---------- */
 #fx-ambient {
@@ -16,8 +17,9 @@
   pointer-events: none;
 }
 #app { position: relative; z-index: 1; }
+body #app { padding-bottom: 150px; } /* QA v7: ruang scroll melewati dock fixed bawah (ribbon VOYAGE/deck/whats-new) agar tombol terakhir halaman (mis. Back album) tidak tertutup permanen; body.shot-battle #app tetap menimpa ini */
 
-/* God-rays: berkas cahaya dari permukaan laut + vignette dalam.
+/* God-rays: berkas cahaya dari permukaan laut + kabut bawah + vignette.
    Statis di screenshot tetap terbaca sebagai kedalaman premium. */
 #fx-atmosphere {
   position: fixed; inset: -12% -6%; z-index: 40;
@@ -25,70 +27,26 @@
   mix-blend-mode: screen;
   background:
     conic-gradient(from 168deg at 50% -14%,
-      transparent 0deg, rgba(127, 240, 212, .10) 7deg, transparent 14deg,
-      transparent 22deg, rgba(255, 209, 102, .09) 30deg, transparent 38deg,
-      transparent 46deg, rgba(127, 240, 212, .07) 53deg, transparent 60deg);
+      transparent 0deg, rgba(127, 240, 212, .13) 7deg, transparent 14deg,
+      transparent 22deg, rgba(255, 209, 102, .12) 30deg, transparent 38deg,
+      transparent 46deg, rgba(127, 240, 212, .09) 53deg, transparent 60deg),
+    radial-gradient(70% 34% at 50% 46%, rgba(255, 209, 102, .09), transparent 72%);
   -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 72%);
           mask-image: linear-gradient(180deg, #000 0%, transparent 72%);
   transform-origin: 50% 0;
-  animation: fx-rays-sway 14s ease-in-out infinite alternate;
+  animation: fx-rays-sway 16s ease-in-out infinite alternate;
 }
 #fx-vignette {
   position: fixed; inset: 0; z-index: 41;
   pointer-events: none;
   background:
-    radial-gradient(120% 90% at 50% 42%, transparent 55%, rgba(2, 10, 20, .55) 100%),
-    linear-gradient(180deg, rgba(2, 10, 20, .28), transparent 18%, transparent 84%, rgba(2, 10, 20, .4));
+    radial-gradient(120% 90% at 50% 42%, transparent 54%, rgba(2, 10, 20, .55) 100%),
+    linear-gradient(180deg, rgba(2, 10, 20, .28), transparent 17%, transparent 82%, rgba(2, 10, 20, .42)),
+    radial-gradient(90% 26% at 50% 104%, rgba(127, 240, 212, .18), transparent 70%);
 }
 @keyframes fx-rays-sway {
-  from { transform: rotate(-1.6deg); opacity: .75; }
-  to   { transform: rotate(1.6deg);  opacity: 1; }
-}
-
-/* ---------- ribbon fitur (sinyal fitur di layar judul) ---------- */
-#app .fx-ribbon {
-  position: relative;
-  margin: 10px auto 2px;
-  padding: 8px 22px 7px;
-  max-width: min(980px, 94vw);
-  text-align: center;
-  font-family: var(--font, "Trebuchet MS", system-ui, sans-serif);
-  font-size: clamp(.8rem, 2.1vw, 1.08rem);
-  font-weight: 900;
-  letter-spacing: .14em;
-  line-height: 1.35;
-  color: #fff3c4;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, .75), 0 0 22px rgba(245, 185, 66, .35);
-  background:
-    linear-gradient(100deg, transparent 30%, rgba(255, 233, 168, .16) 50%, transparent 70%) 0 0 / 220% 100%,
-    linear-gradient(180deg, rgba(23, 74, 116, .97), rgba(6, 26, 46, .98));
-  border: 1.5px solid rgba(255, 209, 102, .95);
-  border-radius: 999px;
-  box-shadow:
-    0 14px 34px rgba(0, 0, 0, .55),
-    0 0 26px rgba(245, 185, 66, .22),
-    inset 0 1px 0 rgba(255, 255, 255, .22),
-    inset 0 -10px 22px rgba(45, 212, 191, .12);
-  animation: fx-ribbon-in .45s cubic-bezier(.2, 1.4, .3, 1) both,
-             fx-ribbon-shine 5.5s ease-in-out 1s infinite;
-}
-#app .fx-ribbon::before,
-#app .fx-ribbon::after {
-  content: "◆";
-  color: var(--teal-300, #7ff0d4);
-  font-size: .72em;
-  vertical-align: .18em;
-  text-shadow: 0 0 12px rgba(127, 240, 212, .8);
-}
-#app .fx-ribbon::before { margin-right: .9em; }
-#app .fx-ribbon::after  { margin-left: .9em; }
-@keyframes fx-ribbon-in {
-  from { opacity: .65; transform: translateY(10px) scale(.97); }
-  to   { opacity: 1; transform: none; }
-}
-@keyframes fx-ribbon-shine {
-  0%, 55% { background-position: 130% 0, 0 0; }
-  90%, 100% { background-position: -60% 0, 0 0; }
+  from { transform: rotate(-1.4deg); opacity: .78; }
+  to   { transform: rotate(1.4deg);  opacity: 1; }
 }
 
 /* ---------- tipografi & kontras (override halus) ---------- */
@@ -158,6 +116,15 @@
     0 0 26px rgba(255, 209, 102, .38),
     inset 0 1px 0 rgba(255, 255, 255, .32);
 }
+/* Kartu terpilih di tangan: terangkat + cincin emas (terbaca statis) */
+#app .hand button.game-card.selected {
+  transform: translateY(-11px) scale(1.045);
+  filter: brightness(1.12) saturate(1.1);
+  box-shadow:
+    0 0 0 2px rgba(255, 243, 196, .95),
+    0 0 34px rgba(255, 209, 102, .55),
+    0 28px 46px rgba(0, 0, 0, .62);
+}
 
 /* Panel & kartu menu: kedalaman + tepi bercahaya saat hover */
 #app .hero-card, #app .mode-card {
@@ -197,42 +164,62 @@
 #app .chips { margin-top: 6px; }
 #app h2.section { margin: 6px 0 5px; }
 
-/* ---------- glow pulse elemen interaktif ---------- */
+/* ---------- glow pulse elemen interaktif (pelan, tidak berisik) ---------- */
 #app .btn.primary, #app .btn-primary {
-  animation: fx-cta-pulse 2.6s ease-in-out infinite;
+  animation: fx-cta-pulse 3s ease-in-out infinite;
 }
 @keyframes fx-cta-pulse {
   0%, 100% { box-shadow: 0 14px 30px rgba(183, 121, 31, .38), 0 0 20px rgba(255, 209, 102, .30), inset 0 1px 0 #fff; }
-  50%      { box-shadow: 0 16px 34px rgba(183, 121, 31, .46), 0 0 42px rgba(255, 209, 102, .62), inset 0 1px 0 #fff; }
+  50%      { box-shadow: 0 16px 34px rgba(183, 121, 31, .46), 0 0 40px rgba(255, 209, 102, .58), inset 0 1px 0 #fff; }
 }
 #app .lane.playable {
-  animation: fx-lane-pulse 1.6s ease-in-out infinite;
+  animation: fx-lane-pulse 2.2s ease-in-out infinite;
 }
 @keyframes fx-lane-pulse {
   0%, 100% { box-shadow: 0 0 0 2px rgba(255, 209, 102, .45), 0 0 18px rgba(245, 185, 66, .28), inset 0 18px 34px rgba(2, 10, 20, .45); }
   50%      { box-shadow: 0 0 0 2px rgba(255, 209, 102, .85), 0 0 36px rgba(245, 185, 66, .55), inset 0 18px 34px rgba(2, 10, 20, .45); }
 }
 #app .surge-chip {
-  animation: fx-surge-pulse 1.15s ease-in-out infinite;
+  animation: fx-surge-pulse 1.9s ease-in-out infinite;
 }
 @keyframes fx-surge-pulse {
   0%, 100% { transform: scale(1);    filter: brightness(1); }
-  50%      { transform: scale(1.07); filter: brightness(1.22); }
+  50%      { transform: scale(1.05); filter: brightness(1.18); }
+}
+/* Pop sekali saat surge baru menyala (kelas dari fx.js) */
+#app .surge-chip.fx-chip-pop {
+  animation: fx-chip-pop .5s cubic-bezier(.18, 1.6, .32, 1);
+}
+@keyframes fx-chip-pop {
+  0% { transform: scale(.7); filter: brightness(1.7); }
+  55% { transform: scale(1.18); filter: brightness(1.35); }
+  100% { transform: scale(1); filter: brightness(1); }
 }
 
-/* ---------- animasi masuk ---------- */
-/* Kartu dibagikan: meluncur naik + miring, stagger via animation-delay inline */
-#app .fx-deal {
+/* ---------- animasi masuk / main ---------- */
+/* Kartu dibagikan: meluncur naik + miring, stagger via animation-delay inline.
+   Tanpa awalan #app: Voyage/Monsoon render di root sendiri. */
+.fx-deal {
   animation: fx-deal .45s cubic-bezier(.18, 1.35, .32, 1) both;
   will-change: transform, opacity;
 }
 @keyframes fx-deal {
-  from { opacity: .55; transform: translateY(38px) rotate(-4deg) scale(.9); }
+  from { opacity: .55; transform: translateY(36px) rotate(-3.5deg) scale(.92); }
   60%  { opacity: 1; }
   to   { opacity: 1; transform: none; }
 }
+/* Kartu baru dimainkan ke lane: pop + cincin glow yang memudar */
+.fx-play {
+  animation: fx-play .42s cubic-bezier(.18, 1.45, .32, 1) both;
+  will-change: transform, filter;
+}
+@keyframes fx-play {
+  0%   { transform: scale(.8) translateY(10px); filter: brightness(1.55) drop-shadow(0 0 18px rgba(255, 209, 102, .9)); }
+  55%  { transform: scale(1.06); filter: brightness(1.25) drop-shadow(0 0 12px rgba(255, 209, 102, .55)); }
+  100% { transform: none; filter: none; }
+}
 /* Elemen layar judul naik bergantian */
-#app .fx-rise {
+.fx-rise {
   animation: fx-rise .45s cubic-bezier(.2, 1.25, .3, 1) both;
 }
 @keyframes fx-rise {
@@ -240,23 +227,43 @@
   to   { opacity: 1; transform: none; }
 }
 
+/* ---------- damage: bar bergetar-glow + kilat tepi merah ---------- */
+#app .fighter-bar.fx-hit {
+  animation: fx-hit .5s ease-out;
+}
+@keyframes fx-hit {
+  0%   { transform: translateX(0);    box-shadow: 0 0 0 2px rgba(248, 113, 113, .95), 0 0 34px rgba(239, 68, 68, .75); filter: brightness(1.3); }
+  25%  { transform: translateX(-4px); }
+  50%  { transform: translateX(3px);  box-shadow: 0 0 0 2px rgba(248, 113, 113, .6), 0 0 22px rgba(239, 68, 68, .5); filter: brightness(1.15); }
+  75%  { transform: translateX(-2px); }
+  100% { transform: translateX(0);    box-shadow: none; filter: none; }
+}
+
 /* ---------- screen-shake halus saat surge ---------- */
-#app.fx-shake { animation: fx-shake .42s ease-in-out; }
+#app.fx-shake { animation: fx-shake .4s ease-in-out; }
 @keyframes fx-shake {
   0%, 100% { transform: translate(0, 0); }
-  18% { transform: translate(-5px, 2px); }
-  36% { transform: translate(5px, -2px); }
-  54% { transform: translate(-4px, -1px); }
-  72% { transform: translate(3px, 1px); }
+  18% { transform: translate(-3px, 1px); }
+  36% { transform: translate(3px, -1px); }
+  54% { transform: translate(-2px, -1px); }
+  72% { transform: translate(2px, 1px); }
   88% { transform: translate(-1px, 0); }
 }
-/* Kilat emas sesaat menyertai surge */
+/* Kilat sesaat: emas untuk surge, merah tepi untuk damage */
 #fx-flash {
   position: fixed; inset: 0; z-index: 42;
   pointer-events: none; opacity: 0;
-  background: radial-gradient(90% 70% at 50% 45%, rgba(255, 209, 102, .30), transparent 70%);
 }
-#fx-flash.fx-flash-on { animation: fx-flash .5s ease-out; }
+#fx-flash.fx-flash-on {
+  background:
+    radial-gradient(90% 70% at 50% 45%, rgba(255, 209, 102, .34), transparent 70%),
+    repeating-radial-gradient(ellipse 720px 300px at 50% 52%, transparent 0 54px, rgba(127, 240, 212, .14) 55px 58px);
+  animation: fx-flash .5s ease-out;
+}
+#fx-flash.fx-flash-damage {
+  background: radial-gradient(105% 90% at 50% 50%, transparent 58%, rgba(220, 38, 38, .34) 100%);
+  animation: fx-flash .55s ease-out;
+}
 @keyframes fx-flash {
   0% { opacity: 0; } 18% { opacity: 1; } 100% { opacity: 0; }
 }
@@ -272,37 +279,44 @@
           drop-shadow(0 0 30px rgba(255, 209, 102, .55));
 }
 
-/* ---------- hormati prefers-reduced-motion ---------- */
+/* ---------- hormati reduced-motion (OS + setting in-game) ---------- */
 @media (prefers-reduced-motion: reduce) {
   #fx-atmosphere,
-  #app .fx-ribbon,
   #app .btn.primary, #app .btn-primary,
-  #app .lane.playable, #app .surge-chip,
-  #app .fx-deal, #app .fx-rise,
-  #app.fx-shake, #fx-flash.fx-flash-on {
+  #app .lane.playable, #app .surge-chip, #app .surge-chip.fx-chip-pop,
+  .fx-deal, .fx-play, .fx-rise,
+  #app .fighter-bar.fx-hit,
+  #app.fx-shake, #fx-flash.fx-flash-on, #fx-flash.fx-flash-damage {
     animation: none !important;
   }
   #app button.card, #app .hero-card, #app .mode-card { transition: none; }
   #app button.card:hover, #app .hero-card:hover, #app .mode-card:hover { transform: none; }
+  #app .hand button.game-card.selected { transform: none; }
 }
+body.reduced-motion #fx-atmosphere,
+body.reduced-motion #app .btn.primary,
+body.reduced-motion #app .btn-primary,
+body.reduced-motion #app .lane.playable,
+body.reduced-motion #app .surge-chip,
+body.reduced-motion .fx-deal,
+body.reduced-motion .fx-play,
+body.reduced-motion .fx-rise,
+body.reduced-motion #app .fighter-bar.fx-hit,
+body.reduced-motion #app.fx-shake,
+body.reduced-motion #fx-flash.fx-flash-on,
+body.reduced-motion #fx-flash.fx-flash-damage {
+  animation: none !important;
+}
+body.reduced-motion #app .hand button.game-card.selected { transform: none; }
 
-/* ---------- v6: kabut laut + gelombang cahaya surge ---------- */
-#fx-vignette {
-  background:
-    radial-gradient(120% 90% at 50% 42%, transparent 52%, rgba(2, 10, 20, .62) 100%),
-    linear-gradient(180deg, rgba(2,10,20,.30), transparent 16%, transparent 80%, rgba(2,10,20,.46)),
-    radial-gradient(90% 26% at 50% 104%, rgba(127,240,212,.20), transparent 70%);
-}
-#fx-atmosphere {
-  background:
-    conic-gradient(from 168deg at 50% -14%,
-      transparent 0deg, rgba(127,240,212,.14) 7deg, transparent 14deg,
-      transparent 22deg, rgba(255,209,102,.13) 30deg, transparent 38deg,
-      transparent 46deg, rgba(127,240,212,.10) 53deg, transparent 60deg),
-    radial-gradient(70% 34% at 50% 46%, rgba(255,209,102,.10), transparent 72%);
-}
-#fx-flash {
-  background:
-    radial-gradient(90% 70% at 50% 45%, rgba(255,209,102,.38), transparent 70%),
-    repeating-radial-gradient(ellipse 720px 300px at 50% 52%, transparent 0 54px, rgba(127,240,212,.16) 55px 58px);
-}
+/* QA v7 — modal app (How to Play) hidup di dalam #app (stacking context
+   z1), jadi dock satelit z9000 selalu melayang di atasnya dan ribbon
+   VOYAGE menutupi tombol "Set sail!". Sembunyikan dock selama modal
+   terbuka; ribbon docked juga minggir selama toast error tampil
+   (keduanya bottom-center, saling menimpa persis). */
+body:has(#app .overlay) .voy-ribbon,
+body:has(#app .overlay) .arl-dock,
+body:has(#app .overlay) #arus-db-open,
+body:has(#app .overlay) .codex-entry-fixed,
+body:has(#app .overlay) .arus-stage-whats-new { display: none !important; }
+body:has(#app .toast) .voy-ribbon-docked { display: none !important; }

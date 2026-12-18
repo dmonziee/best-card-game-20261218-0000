@@ -1123,7 +1123,8 @@ button:focus-visible, [tabindex]:focus-visible {
 .overlay {
   position: fixed;
   inset: 0;
-  z-index: 50;
+  z-index: 9650; /* QA v7: above voyage/ladder/deck docks (9000) so the
+    How-to-Play close button is never covered by the VOYAGE ribbon */
   display: grid;
   place-items: center;
   padding: 22px;
@@ -1162,7 +1163,7 @@ button:focus-visible, [tabindex]:focus-visible {
   position: fixed;
   left: 50%;
   bottom: 26px;
-  z-index: 80;
+  z-index: 9750;
   max-width: min(620px, calc(100vw - 32px));
   transform: translateX(-50%);
   padding: 13px 20px;
@@ -1405,3 +1406,7 @@ body.reduced-motion .btn:hover { transform: none; }
 .btn-primary, .btn.primary { border: 2.5px solid #fff3c4; font-weight: 900;
   background: linear-gradient(180deg, #ffe9a8, #f5b942 55%, #d97706); color: #2b1503;
   box-shadow: 0 0 32px rgba(255,209,102,.65), 0 14px 28px rgba(0,0,0,.5); }
+
+/* v7 aksesibilitas: teks besar tidak terpotong tinggi kartu tetap */
+body.large-text .game-card { height: auto; }
+body.large-text .card-text { -webkit-line-clamp: unset; }

@@ -1,19 +1,24 @@
-/* ARUS — fx.js · lapisan polish self-mounting (offline total, tanpa network)
+/* ARUS — fx.js · lapisan juice self-mounting (offline total, tanpa network)
  *
- * Tidak menyentuh app/engine/data: semua efek dipasang dari luar lewat
- * MutationObserver pada #app + event custom opsional:
- *   window.dispatchEvent(new CustomEvent('arus:victory'))
- *   window.dispatchEvent(new CustomEvent('arus:surge'))
+ * Tidak menyentuh app/engine/data: efek dipasang dari luar lewat
+ * MutationObserver pada body + event custom opsional:
+ *   window.dispatchEvent(new CustomEvent('arus:victory' | 'arus:surge' | 'arus:damage'))
  * Fallback aman: bila struktur DOM berubah, efek diam saja (tanpa error).
- * Hormati prefers-reduced-motion; pause saat tab tersembunyi.
+ * Hormati prefers-reduced-motion DAN setting in-game (body.reduced-motion):
+ * saat aktif partikel digambar statis sekali, tanpa shake/flash/confetti.
+ * Tanpa label/ribbon tambahan — presentasi dijaga ramping untuk screenshot.
  */
 (() => {
   'use strict';
   if (window.__arusFxMounted) return;
   window.__arusFxMounted = true;
 
-  const reduced = window.matchMedia &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const mq = window.matchMedia
+    ? window.matchMedia('(prefers-reduced-motion: reduce)')
+    : null;
+  const reducedMotion = () =>
+    !!((mq && mq.matches) ||
+      (document.body && document.body.classList.contains('reduced-motion')));
   const DPR = Math.min(window.devicePixelRatio || 1, 1.5);
   const rand = (a, b) => a + Math.random() * (b - a);
 
@@ -26,11 +31,10 @@
     return el;
   }
   const ambient = layer('fx-ambient', 'canvas');
-  const atmosphere = layer('fx-atmosphere');
-  const vignette = layer('fx-vignette');
+  layer('fx-atmosphere');
+  layer('fx-vignette');
   const flash = layer('fx-flash');
   const confettiCanvas = layer('fx-confetti', 'canvas');
-  void atmosphere; void vignette;
 
   function fit(canvas) {
     canvas.width = Math.round(window.innerWidth * DPR);
@@ -38,163 +42,223 @@
   }
   fit(ambient); fit(confettiCanvas);
 
-  /* ---------------- partikel ambient: gelembung + plankton ---------------- */
+  /* ---------------- partikel ambient: plankton + gelembung halus ----------------
+   * Premium = sedikit, kecil, lambat, berlapis kedalaman. Batas keras 54
+   * partikel (1280x800 -> ~39) supaya tidak ramai di atas UI yang padat. */
   const actx = ambient.getContext('2d');
-  const COLORS = ['127,240,212', '255,209,102', '168,230,255', '255,177,153'];
+  const COLORS = ['127,240,212', '255,209,102', '168,230,255', '255,199,168'];
   let motes = [];
   function seedMotes() {
-    const n = Math.min(90, Math.max(34, Math.round(window.innerWidth * window.innerHeight / 22000)));
-    motes = Array.from({ length: n }, () => ({
-      x: Math.random(), y: Math.random(),
-      r: rand(0.8, 3.1),                 // plankton kecil … gelembung
-      bubble: Math.random() < 0.3,
-      speed: rand(0.008, 0.032),         // naik perlahan (fraksi layar/detik)
-      sway: rand(0.4, 1.6), phase: rand(0, Math.PI * 2),
-      color: COLORS[(Math.random() * COLORS.length) | 0],
-      alpha: rand(0.22, 0.75),
-    }));
+    const n = Math.min(54, Math.max(24,
+      Math.round(window.innerWidth * window.innerHeight / 26000)));
+    motes = Array.from({ length: n }, () => {
+      const depth = Math.random(); // 0 jauh (kecil/redup) .. 1 dekat
+      return {
+        x: Math.random(), y: Math.random(),
+        r: 0.7 + depth * 1.9,
+        bubble: Math.random() < 0.22,
+        speed: 0.006 + depth * 0.02, // fraksi layar/detik, naik perlahan
+        sway: rand(0.35, 1.1), phase: rand(0, Math.PI * 2),
+        color: COLORS[(Math.random() * COLORS.length) | 0],
+        alpha: 0.13 + depth * 0.34,
+      };
+    });
   }
   seedMotes();
 
-  /* ---------------- confetti air (kemenangan) ---------------- */
-  const cctx = confettiCanvas.getContext('2d');
-  let drops = [];
-  let confettiUntil = 0;
-  function burstConfetti() {
-    if (reduced) return;
-    const W = confettiCanvas.width, H = confettiCanvas.height;
-    for (let i = 0; i < 150; i++) {
-      drops.push({
-        x: W * rand(0.04, 0.96),
-        y: H * rand(0.92, 1.05),
-        vx: rand(-2.4, 2.4) * DPR,
-        vy: rand(-13.5, -7.5) * DPR,
-        r: rand(2, 5.2) * DPR,
-        color: COLORS[(Math.random() * COLORS.length) | 0],
-        alpha: rand(0.55, 1),
-        wobble: rand(0, Math.PI * 2),
-      });
-    }
-    confettiUntil = performance.now() + 3400;
-  }
-
-  /* ---------------- loop render tunggal (ringan) ---------------- */
-  let last = performance.now();
-  let raf = 0;
-  function frame(now) {
-    raf = requestAnimationFrame(frame);
-    const dt = Math.min(0.05, (now - last) / 1000);
-    last = now;
-
-    // ambient
+  function drawMotes(dt, animate) {
     const W = ambient.width, H = ambient.height;
     actx.clearRect(0, 0, W, H);
-    if (!reduced) {
-      for (const m of motes) {
+    for (const m of motes) {
+      if (animate) {
         m.y -= m.speed * dt;
         m.phase += dt * m.sway;
         if (m.y < -0.02) { m.y = 1.02; m.x = Math.random(); }
-        const x = (m.x + Math.sin(m.phase) * 0.006) * W;
-        const y = m.y * H;
-        const twinkle = 0.72 + 0.28 * Math.sin(m.phase * 2.3);
-        if (m.bubble) {
-          actx.beginPath();
-          actx.arc(x, y, m.r * 1.9 * DPR, 0, Math.PI * 2);
-          actx.strokeStyle = `rgba(${m.color},${(m.alpha * 0.55 * twinkle).toFixed(3)})`;
-          actx.lineWidth = DPR;
-          actx.stroke();
-          actx.beginPath();
-          actx.arc(x - m.r * DPR, y - m.r * DPR, m.r * 0.45 * DPR, 0, Math.PI * 2);
-          actx.fillStyle = `rgba(255,255,255,${(m.alpha * 0.7 * twinkle).toFixed(3)})`;
-          actx.fill();
-        } else {
-          actx.beginPath();
-          actx.arc(x, y, m.r * DPR, 0, Math.PI * 2);
-          actx.fillStyle = `rgba(${m.color},${(m.alpha * twinkle).toFixed(3)})`;
-          actx.fill();
-          actx.beginPath();
-          actx.arc(x, y, m.r * 2.6 * DPR, 0, Math.PI * 2);
-          actx.fillStyle = `rgba(${m.color},${(m.alpha * 0.13 * twinkle).toFixed(3)})`;
-          actx.fill();
-        }
       }
-    }
-
-    // confetti
-    if (drops.length) {
-      cctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
-      drops = drops.filter((d) => d.y < confettiCanvas.height + 24 && now < confettiUntil + 1600);
-      for (const d of drops) {
-        d.vy += 0.22 * DPR;              // gravitasi lembut ala tetes air
-        d.vx *= 0.992;
-        d.wobble += dt * 6;
-        d.x += d.vx + Math.sin(d.wobble) * 0.7 * DPR;
-        d.y += d.vy;
-        cctx.beginPath();
-        cctx.ellipse(d.x, d.y, d.r * 0.72, d.r, 0, 0, Math.PI * 2);
-        cctx.fillStyle = `rgba(${d.color},${d.alpha.toFixed(3)})`;
-        cctx.fill();
+      const x = (m.x + Math.sin(m.phase) * 0.005) * W;
+      const y = m.y * H;
+      const twinkle = animate ? 0.78 + 0.22 * Math.sin(m.phase * 2.1) : 0.9;
+      if (m.bubble) {
+        actx.beginPath();
+        actx.arc(x, y, m.r * 1.8 * DPR, 0, Math.PI * 2);
+        actx.strokeStyle = `rgba(${m.color},${(m.alpha * 0.5 * twinkle).toFixed(3)})`;
+        actx.lineWidth = DPR;
+        actx.stroke();
+        actx.beginPath();
+        actx.arc(x - m.r * 0.9 * DPR, y - m.r * 0.9 * DPR, m.r * 0.4 * DPR, 0, Math.PI * 2);
+        actx.fillStyle = `rgba(255,255,255,${(m.alpha * 0.65 * twinkle).toFixed(3)})`;
+        actx.fill();
+      } else {
+        actx.beginPath();
+        actx.arc(x, y, m.r * 2.4 * DPR, 0, Math.PI * 2);
+        actx.fillStyle = `rgba(${m.color},${(m.alpha * 0.11 * twinkle).toFixed(3)})`;
+        actx.fill();
+        actx.beginPath();
+        actx.arc(x, y, m.r * DPR, 0, Math.PI * 2);
+        actx.fillStyle = `rgba(${m.color},${(m.alpha * twinkle).toFixed(3)})`;
+        actx.fill();
       }
-      if (!drops.length) cctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
     }
   }
-  raf = requestAnimationFrame(frame);
+
+  /* ---------------- confetti kemenangan (dibatasi) ---------------- */
+  const cctx = confettiCanvas.getContext('2d');
+  const MAX_DROPS = 240;
+  let drops = [];
+  let confettiUntil = 0;
+  function burstConfetti() {
+    if (reducedMotion()) return;
+    const W = confettiCanvas.width, H = confettiCanvas.height;
+    for (let i = 0; i < 130; i++) {
+      drops.push({
+        x: W * rand(0.05, 0.95),
+        y: H * rand(0.94, 1.06),
+        vx: rand(-2.2, 2.2) * DPR,
+        vy: rand(-13, -7.5) * DPR,
+        r: rand(2, 4.8) * DPR,
+        rect: Math.random() < 0.4,
+        rot: rand(0, Math.PI), spin: rand(-0.14, 0.14),
+        color: COLORS[(Math.random() * COLORS.length) | 0],
+        alpha: rand(0.55, 0.95),
+        wobble: rand(0, Math.PI * 2),
+      });
+    }
+    if (drops.length > MAX_DROPS) drops.splice(0, drops.length - MAX_DROPS);
+    confettiUntil = performance.now() + 3200;
+    startLoop();
+  }
+
+  function drawConfetti(now, dt) {
+    const W = confettiCanvas.width, H = confettiCanvas.height;
+    cctx.clearRect(0, 0, W, H);
+    const fade = Math.min(1, Math.max(0, (confettiUntil + 900 - now) / 900));
+    drops = drops.filter((d) => d.y < H + 24 && now < confettiUntil + 900);
+    for (const d of drops) {
+      d.vy += 0.2 * DPR * (dt * 60); // gravitasi lembut ala tetes air
+      d.vx *= 0.992;
+      d.wobble += dt * 6;
+      d.rot += d.spin;
+      d.x += d.vx + Math.sin(d.wobble) * 0.7 * DPR;
+      d.y += d.vy * (dt * 60) * 0.6 + d.vy * 0.4;
+      cctx.save();
+      cctx.translate(d.x, d.y);
+      cctx.rotate(d.rot);
+      cctx.fillStyle = `rgba(${d.color},${(d.alpha * fade).toFixed(3)})`;
+      cctx.beginPath();
+      if (d.rect) cctx.rect(-d.r * 0.8, -d.r * 0.45, d.r * 1.6, d.r * 0.9);
+      else cctx.ellipse(0, 0, d.r * 0.72, d.r, 0, 0, Math.PI * 2);
+      cctx.fill();
+      cctx.restore();
+    }
+    if (!drops.length) cctx.clearRect(0, 0, W, H);
+  }
+
+  /* ---------------- loop render tunggal ----------------
+   * Ambient digambar ~30fps (cukup untuk gerak selambat ini); confetti 60fps.
+   * Reduced-motion: satu frame statis lalu loop berhenti total. */
+  let raf = 0;
+  let last = performance.now();
+  let lastDraw = 0;
+  function frame(now) {
+    raf = 0;
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    if (reducedMotion() && !drops.length) {
+      drawMotes(0, false);
+      return; // loop berhenti; dihidupkan lagi saat setting berubah
+    }
+    if (drops.length) {
+      drawMotes(dt, true);
+      drawConfetti(now, dt);
+      lastDraw = now;
+    } else if (now - lastDraw >= 33) {
+      drawMotes(dt, true);
+      lastDraw = now;
+    }
+    raf = requestAnimationFrame(frame);
+  }
+  function startLoop() {
+    if (raf || document.hidden) return;
+    last = performance.now();
+    raf = requestAnimationFrame(frame);
+  }
+  function stopLoop() {
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0;
+  }
+  startLoop();
 
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { cancelAnimationFrame(raf); raf = 0; }
-    else if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
+    if (document.hidden) stopLoop();
+    else startLoop();
   });
   let resizeTimer = 0;
   window.addEventListener('resize', () => {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => { fit(ambient); fit(confettiCanvas); seedMotes(); }, 160);
+    resizeTimer = setTimeout(() => {
+      fit(ambient); fit(confettiCanvas); seedMotes();
+      if (reducedMotion()) drawMotes(0, false);
+    }, 160);
   });
 
-  /* ---------------- shake + flash surge ---------------- */
-  let lastShake = 0;
+  /* ---------------- flash + shake (surge / damage) ---------------- */
+  let lastSurgeFx = 0;
+  let lastHitFx = 0;
+  function flashOn(cls) {
+    flash.classList.remove('fx-flash-on', 'fx-flash-damage');
+    void flash.offsetWidth; // restart animasi
+    flash.classList.add(cls);
+  }
   function surgeFx() {
     const now = performance.now();
-    if (reduced || now - lastShake < 900) return;
-    lastShake = now;
+    if (reducedMotion() || now - lastSurgeFx < 900) return;
+    lastSurgeFx = now;
     const app = document.getElementById('app');
     if (app) {
       app.classList.remove('fx-shake');
-      void app.offsetWidth;              // restart animasi
+      void app.offsetWidth;
       app.classList.add('fx-shake');
-      app.addEventListener('animationend', () => app.classList.remove('fx-shake'), { once: true });
+      app.addEventListener('animationend',
+        () => app.classList.remove('fx-shake'), { once: true });
+      app.querySelectorAll('.surge-chip:not(.foe-surge)').forEach((chip) => {
+        chip.classList.remove('fx-chip-pop');
+        void chip.offsetWidth;
+        chip.classList.add('fx-chip-pop');
+        chip.addEventListener('animationend',
+          () => chip.classList.remove('fx-chip-pop'), { once: true });
+      });
     }
-    flash.classList.remove('fx-flash-on');
-    void flash.offsetWidth;
-    flash.classList.add('fx-flash-on');
+    flashOn('fx-flash-on');
   }
-
-  /* ---------------- ribbon fitur di layar judul ---------------- */
-  const RIBBON_TEXT = '70 KARTU • MONSOON SEASON • DECK BUILDER • LADDER 10 RIVAL • DAILY • VERSUS';
-  function mountRibbon(app) {
-    // .title-strip hanya ada di layar judul (Campaign/Album juga punya
-    // .logo + .tagline, ribbon tidak boleh ikut muncul di sana).
-    const anchor = app.querySelector('.title-strip');
-    if (!anchor) return false;
-    if (app.querySelector('.fx-ribbon')) return true;      // sudah terpasang
-    const ribbon = document.createElement('div');
-    ribbon.className = 'fx-ribbon';
-    ribbon.setAttribute('role', 'note');
-    ribbon.setAttribute('aria-label', 'Fitur: 70 kartu, monsoon season, deck builder, ladder 10 rival, daily, versus');
-    ribbon.textContent = RIBBON_TEXT;
-    anchor.insertAdjacentElement('afterend', ribbon);      // in-flow: tidak menutupi tombol
-    return true;
+  function hitFx(bars) {
+    const now = performance.now();
+    if (reducedMotion() || now - lastHitFx < 650) return;
+    lastHitFx = now;
+    (bars || []).forEach((bar) => {
+      bar.classList.remove('fx-hit');
+      void bar.offsetWidth;
+      bar.classList.add('fx-hit');
+      bar.addEventListener('animationend',
+        () => bar.classList.remove('fx-hit'), { once: true });
+    });
+    flashOn('fx-flash-damage');
   }
 
   /* ---------------- deteksi layar & momen game ---------------- */
-  const state = { title: false, battle: false, celebrated: false, surgeCount: 0, handCount: 0 };
+  const HAND_SEL = '.hand .game-card, .voy-hand .voy-card, .mon-hand .mon-card';
+  const MINI_SEL = '#app .lane-cards .mini-card, .mon-lane-cards .mon-mini';
+  const state = {
+    title: false, battle: false, celebrated: false,
+    surgeCount: 0, handCount: 0, miniCount: 0, damageSig: null,
+  };
 
-  function deal(cards) {
-    if (reduced) return;
-    cards.forEach((card, i) => {
-      card.style.animationDelay = `${Math.min(i, 9) * 45}ms`;
-      card.classList.add('fx-deal');
+  function animateIn(cards, cls, staggerMs) {
+    if (reducedMotion()) return;
+    cards.slice(0, 10).forEach((card, i) => {
+      card.style.animationDelay = `${i * staggerMs}ms`;
+      card.classList.add(cls);
       card.addEventListener('animationend', () => {
-        card.classList.remove('fx-deal');
+        card.classList.remove(cls);
         card.style.animationDelay = '';
       }, { once: true });
     });
@@ -204,39 +268,51 @@
     const app = document.getElementById('app');
     if (!app) return;
     try {
-      // Layar judul: ribbon + elemen naik bergantian (sekali per kemunculan)
+      // Layar judul: elemen naik bergantian (sekali per kemunculan)
       const onTitle = !!app.querySelector('.title-strip');
-      if (onTitle) mountRibbon(app);
-      if (onTitle && !state.title && !reduced) {
-        app.querySelectorAll('.hero-card, .mode-card').forEach((el, i) => {
-          el.style.animationDelay = `${Math.min(i, 10) * 40}ms`;
-          el.classList.add('fx-rise');
-          el.addEventListener('animationend', () => {
-            el.classList.remove('fx-rise');
-            el.style.animationDelay = '';
-          }, { once: true });
-        });
+      if (onTitle && !state.title) {
+        animateIn([...app.querySelectorAll('.hero-card, .mode-card')], 'fx-rise', 40);
       }
       state.title = onTitle;
 
-      // Battle: deal saat masuk; kartu baru (draw) ikut meluncur
-      const onBattle = !!app.querySelector('.battle, .lanes, .hand');
-      const hand = app.querySelectorAll('.hand .game-card');
+      // Battle (semua mode): deal saat masuk, kartu draw ikut meluncur,
+      // kartu yang baru dimainkan ke lane pop halus.
+      const hand = [...document.querySelectorAll(HAND_SEL)];
+      const minis = [...document.querySelectorAll(MINI_SEL)];
+      const onBattle = hand.length > 0 ||
+        !!app.querySelector('.battle, .lanes');
       if (onBattle && !state.battle) {
-        deal([...hand]);
+        animateIn(hand, 'fx-deal', 55);
         state.surgeCount = app.querySelectorAll('.surge-chip:not(.foe-surge)').length;
-      } else if (onBattle && hand.length > state.handCount && state.handCount > 0) {
-        deal([...hand].slice(state.handCount));
+        state.damageSig = null; // damage di frame pertama bukan event baru
+      } else if (onBattle) {
+        if (hand.length > state.handCount && state.handCount > 0) {
+          animateIn(hand.slice(state.handCount), 'fx-deal', 55);
+        }
+        if (minis.length > state.miniCount && state.miniCount > 0) {
+          animateIn(minis.slice(state.miniCount), 'fx-play', 0);
+        }
       }
       state.battle = onBattle;
       state.handCount = hand.length;
+      state.miniCount = minis.length;
 
-      // Surge milik pemain bertambah → shake halus + kilat emas
+      // Surge milik pemain bertambah -> glow + shake halus
       const surge = app.querySelectorAll('.surge-chip:not(.foe-surge)').length;
       if (onBattle && surge > state.surgeCount) surgeFx();
       state.surgeCount = surge;
 
-      // Kemenangan: .end-title.win atau teks VICTORY/MENANG (sekali per layar akhir)
+      // Damage baru: signature dari bar yang menampilkan damage-float
+      // (termasuk teks HP, jadi damage bernilai sama tetap terdeteksi).
+      const hitBars = [...app.querySelectorAll('.fighter-bar')]
+        .filter((bar) => bar.querySelector('.damage-float'));
+      const sig = hitBars.map((bar) => bar.textContent.replace(/\s+/g, ' ')).join('|');
+      if (onBattle && state.damageSig !== null && sig && sig !== state.damageSig) {
+        hitFx(hitBars);
+      }
+      state.damageSig = sig;
+
+      // Kemenangan: sekali per layar akhir
       const endTitle = app.querySelector('.end-title');
       const won = !!app.querySelector('.end-title.win, .victory') ||
         (!!endTitle && /VICTORY|MENANG/i.test(endTitle.textContent || ''));
@@ -253,16 +329,44 @@
     scanQueued = true;
     requestAnimationFrame(() => { scanQueued = false; scan(); });
   }
-  const appRoot = document.getElementById('app');
-  if (appRoot && window.MutationObserver) {
-    new MutationObserver(queueScan).observe(appRoot, { childList: true, subtree: true });
+  let observer = null;
+  if (window.MutationObserver && document.body) {
+    observer = new MutationObserver(queueScan);
+    // body (bukan hanya #app): Voyage/Monsoon render di root sendiri.
+    // Hanya childList -> class fx yang kami tambah tidak memicu loop.
+    observer.observe(document.body, { childList: true, subtree: true });
   }
+  // Setting reduced-motion in-game bisa berubah kapan pun.
+  function onReducedChange() {
+    if (reducedMotion()) {
+      drops = [];
+      cctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      stopLoop();
+      drawMotes(0, false);
+    } else {
+      startLoop();
+    }
+  }
+  let bodyObserver = null;
+  if (window.MutationObserver && document.body) {
+    bodyObserver = new MutationObserver(onReducedChange);
+    bodyObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  }
+  if (mq && mq.addEventListener) mq.addEventListener('change', onReducedChange);
   queueScan();
 
   /* Event custom opsional dari engine/app di masa depan */
   window.addEventListener('arus:victory', burstConfetti);
   window.addEventListener('arus:surge', surgeFx);
+  window.addEventListener('arus:damage', () => hitFx([]));
+
+  window.addEventListener('pagehide', () => {
+    stopLoop();
+    clearTimeout(resizeTimer);
+    if (observer) observer.disconnect();
+    if (bodyObserver) bodyObserver.disconnect();
+  }, { once: true });
 
   /* API kecil untuk debugging manual di console */
-  window.ARUS_FX = { confetti: burstConfetti, surge: surgeFx, rescan: scan };
+  window.ARUS_FX = { confetti: burstConfetti, surge: surgeFx, hit: () => hitFx([]), rescan: scan };
 })();

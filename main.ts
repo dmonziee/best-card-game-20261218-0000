@@ -1,5 +1,12 @@
 // ARUS — Duel Relik Nusantara: entrypoint for the make.fun card game bounty.
 //
+// v7 is a presentation pass over v6: the cover duel is one clean dramatic
+// surge moment with bigger board cards and quieter secondary labels, the
+// boss and voyage scenes no longer crop the hand or the map nodes, the
+// feature ribbon is gone, particles are calmer, damage flashes and card
+// pops read in a still frame, and the synthesized score now covers every
+// moment the game asks for (start, victory, defeat, select, error) with a
+// per-scene ambience that only starts after the player's first gesture.
 // v6 keeps the Voyage of Tides roguelike draft run, the Leviathan Boss Raid,
 // the Relic Codex, the telegraphed rival intent read and the solver-backed
 // Daily Puzzle, and adds Monsoon Season — a 7-day storm run where daily

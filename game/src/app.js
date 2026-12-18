@@ -277,8 +277,8 @@ select{background:#083350;color:var(--ink);border:1px solid var(--line);border-r
  max-height:132px;overflow:auto;font-size:.92rem;line-height:1.5}
 .log-panel div{border-bottom:1px dotted rgba(125,211,252,.18);padding:2px 0}
 .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#7f1d1d;color:#fff;
- border:1px solid #fca5a5;border-radius:12px;padding:11px 20px;z-index:60;box-shadow:0 12px 30px rgba(0,0,0,.6);max-width:90vw;text-align:center}
-.overlay{position:fixed;inset:0;background:rgba(2,12,22,.86);display:grid;place-items:center;z-index:50;padding:18px}
+ border:1px solid #fca5a5;border-radius:12px;padding:11px 20px;z-index:9750;box-shadow:0 12px 30px rgba(0,0,0,.6);max-width:90vw;text-align:center}
+.overlay{position:fixed;inset:0;background:rgba(2,12,22,.86);display:grid;place-items:center;z-index:9650;padding:18px} /* above satellite docks (9000) + roots (9500): modal close must stay clickable */
 .overlay .panel{max-width:680px;max-height:88vh;overflow:auto;width:100%}
 .overlay h2{color:var(--gold);margin-top:0}
 .damage-float{position:absolute;right:18px;top:-8px;color:#f87171;font-weight:800;font-size:1.5rem;

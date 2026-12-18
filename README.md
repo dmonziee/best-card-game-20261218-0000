@@ -29,6 +29,11 @@ a flooded lane, round-start lightning), wins claim a passive relic 1-from-3,
 HP carries over, one loss ends the season, and Day 7 is **Raja Badai**, the
 Storm King — plus six new **Musim Badai** relics (70 playable in all) and a
 visual refresh across the title, duel, voyage and codex scenes.
+New in v7: a presentation pass — one clean dramatic surge cover with
+bigger board cards, uncropped boss/voyage scenes, calmer particles,
+damage-flash and card-pop juice that reads in a still frame, and a
+complete synthesized score (every duel moment voiced, per-scene ambience
+after your first gesture, mute and reduced-motion respected throughout).
 Keyboard and mouse, fully offline static files.
 
 ## Run it
