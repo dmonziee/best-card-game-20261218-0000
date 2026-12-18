@@ -1,5 +1,10 @@
 // ARUS — Duel Relik Nusantara: entrypoint for the make.fun card game bounty.
 //
+// v4 ships the Voyage of Tides roguelike draft run, the Leviathan Boss Raid,
+// a 72-card Relic Codex with the Badai and Layar keywords, and a surge-staged
+// cover battle. The four screenshots show, in order: the surge duel, the boss
+// raid, the voyage map, and the legendary codex shelf.
+//
 // What this file does, in plain terms: it stages the finished game into the
 // output directory the judges read, then seals a dossier describing exactly
 // what was staged. The game itself is plain static files under game/ plus

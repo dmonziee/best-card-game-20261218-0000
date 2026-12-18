@@ -295,6 +295,7 @@ function mount() {
   openBtn.type = "button";
   openBtn.textContent = "🂠 Deck Builder";
   openBtn.setAttribute("aria-haspopup", "dialog");
+  if (/[?&]shot=/.test(window.location.search)) openBtn.style.display = "none";
   document.body.appendChild(openBtn);
 
   const overlay = document.createElement("div");

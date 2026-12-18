@@ -6,15 +6,21 @@
 
 **ARUS — Duel Relik Nusantara.** An original archipelago row-battler card game:
 three lanes (Harbor, Reef, Lighthouse), a turning tide dial that empowers one
-element each round, **56 relic cards** across Wave, Flame, Leaf and Stone with
+element each round, **72 relic cards** across Wave, Flame, Leaf and Stone with
 keywords Surge, Shield, Pierce, Heal, Storm, Draw plus the Relik Dalam set —
-Chain, Echo, Sacrifice and Ebb — three heroes with passives, a five-captain
+Chain, Echo, Sacrifice, Ebb and the new **Badai** (storm strike) and **Layar**
+(sail to any lane) — three heroes with passives, a five-captain
 campaign, a **10-rival ladder** from Bronze to Legend with a Hall of Fame, a
 full **deck builder** (filters, mana curve, deck codes, saved decks that deal
 into real duels), Quick Duel vs AI, a seeded Daily Tide with streak calendar,
 pass-and-play versus, a first-run tutorial, player statistics, a collectible
 album with badges, synthesized sound, ambient particle polish, and
 accessibility options (large text, colorblind patterns, reduced motion, mute).
+New in v4: **Voyage of Tides**, a roguelike draft run across an 8-node
+branching sea map (draft 1-of-3 rewards, events, rest lagoons, persistent hero
+HP) ending in a **Boss Raid** against the Leviathan with telegraphed intents
+and an enraged second phase, plus the **Relic Codex** — all 72 cards with
+faction art, rarity foil, filters and keyword glossary.
 Keyboard and mouse, fully offline static files.
 
 ## Run it

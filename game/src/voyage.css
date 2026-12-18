@@ -1,0 +1,155 @@
+/* ARUS v4 — VOYAGE OF TIDES */
+.voy-hidden{display:none!important}
+.voy-ribbon{position:fixed;left:18px;bottom:18px;z-index:9000;cursor:pointer;text-align:left;
+  font:800 19px system-ui,sans-serif;color:#ffe9a8;padding:13px 20px;border-radius:16px;
+  background:linear-gradient(135deg,#0b3b5e,#0a4d6e);border:2px solid #d4af37;
+  box-shadow:0 8px 28px #001428a6,0 0 22px #d4af3759;animation:voy-float 3.2s infinite}
+.voy-ribbon span{display:block;font-size:12.5px;color:#bfe6ff;letter-spacing:.14em;text-transform:uppercase}
+.voy-ribbon-docked{left:50%;transform:translateX(-50%);bottom:26px}
+@keyframes voy-float{50%{margin-bottom:7px}}
+@keyframes voy-pulse{50%{transform:scale(1.02)}}
+@keyframes voy-bob{50%{transform:translateY(-9px) rotate(2deg)}}
+.voy-root{position:fixed;inset:0;z-index:9500;overflow-y:auto;color:#eaf6ff;font-family:system-ui,sans-serif;
+  background:radial-gradient(1100px 620px at 50% -10%,#14608c,transparent 60%),linear-gradient(180deg,#07293f,#020f1c)}
+.voy-head{display:flex;justify-content:space-between;gap:16px;max-width:1180px;margin:auto;padding:20px 22px 4px}
+.voy-kicker{font-size:13px;font-weight:800;letter-spacing:.32em;color:#d4af37}
+.voy-title{margin:2px 0;font-size:clamp(34px,5.4vw,58px);font-weight:900;color:#ffd968;text-shadow:0 3px 10px #000}
+.voy-sub{font-size:17px;color:#bfe6ff;font-weight:600}
+.voy-close{cursor:pointer;font:800 16px system-ui,sans-serif;color:#ffe9a8;background:#062a44;border:2px solid #d4af37;border-radius:12px;padding:11px 18px;height:fit-content}
+.voy-hud{display:flex;flex-wrap:wrap;gap:9px;max-width:1180px;margin:12px auto 0;padding:0 22px}
+.voy-chip{font-size:16px;font-weight:800;background:#042034d1;border:1.5px solid #d4af37a6;border-radius:999px;padding:7px 15px}
+.voy-chip-hp{color:#ffb3b3}.voy-chip-gold{color:#ffe9a8}.voy-chip-stat{color:#9fe8c0}
+.voy-flash{max-width:1136px;margin:14px auto 0;padding:12px 18px;font-size:18px;font-weight:800;text-align:center;color:#062a44;border-radius:14px;background:linear-gradient(90deg,#ffe9a8,#ffd968);animation:voy-pulse 1.6s infinite}
+.voy-main{max-width:1180px;margin:auto;padding:18px 22px 46px}
+.voy-note{font-size:15.5px;color:#9fd0ee;text-align:center}
+
+.voy-map{position:relative;height:min(56vh,520px);min-height:380px;overflow:hidden;border-radius:22px;
+  border:2px solid #d4af378c;background:radial-gradient(500px 260px at 18% 20%,#14608cbf,transparent 65%),linear-gradient(160deg,#0a3a5c,#03182a)}
+.voy-routes{position:absolute;inset:0;width:100%;height:100%}
+.voy-route{stroke:#7fd4ff;stroke-width:.55;stroke-dasharray:1.6 1.3;fill:none;opacity:.75}
+.voy-route-alt{stroke:#d4af37;opacity:.38}
+.voy-route-done{stroke:#ffd968;stroke-dasharray:none;stroke-width:.8}
+.voy-node{position:absolute;transform:translate(-50%,-50%);width:118px;cursor:pointer;text-align:center;font-family:inherit;
+  color:#eaf6ff;background:linear-gradient(180deg,#0e4a73,#072f4d);border:2px solid #5fb6e8;border-radius:16px;padding:9px 6px}
+.voy-node-icon{display:block;font-size:31px}
+.voy-node-name{display:block;font-size:13.5px;font-weight:800}
+.voy-node-tag{display:block;font-size:10.5px;font-weight:800;letter-spacing:.12em;color:#9fd0ee}
+.voy-node-done{border-color:#3fae6a;background:linear-gradient(180deg,#0d4d33,#07331f)}
+.voy-node-done .voy-node-icon{color:#7dffb0;font-weight:900}
+.voy-node-locked{opacity:.55;cursor:default}
+.voy-node-active{border-color:#ffd968;z-index:2;animation:voy-nodepulse 1.5s infinite}
+.voy-node-active .voy-node-tag{color:#ffd968}
+@keyframes voy-nodepulse{50%{box-shadow:0 0 38px #ffd968}}
+.voy-node-boss{width:138px;border-color:#ff7a59;background:linear-gradient(180deg,#5e1f3d,#2c0f2e)}
+.voy-node-boss .voy-node-icon{font-size:42px}
+.voy-node-boss .voy-node-name{color:#ffb59d;font-size:16px}
+.voy-map-legend{position:absolute;left:14px;bottom:11px;font-size:14px;font-weight:700;background:#03182ac7;border-radius:10px;padding:6px 12px}
+.voy-map-actions{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:center;margin-top:16px}
+
+.voy-pick-row,.voy-hand{display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
+.voy-card{position:relative;width:196px;min-height:252px;cursor:pointer;text-align:center;font-family:inherit;color:#f2faff;
+  border-radius:18px;padding:16px 13px;display:flex;flex-direction:column;align-items:center;gap:5px;
+  background:linear-gradient(180deg,#123f63,#081f36);border:3px solid #9db8c6;box-shadow:0 12px 30px #0000008c}
+.voy-card:hover:not(:disabled){transform:translateY(-7px)}
+.voy-card-big{width:228px;min-height:292px}
+.voy-r-rare{border-color:#3fa9f5;box-shadow:0 0 20px #3fa9f58c}
+.voy-r-epic{border-color:#b06ee8;box-shadow:0 0 26px #b06ee8b3}
+.voy-r-legendary{border-color:#ffd968;background:linear-gradient(180deg,#4d3a08,#241a04);animation:voy-legend 2.2s ease-in-out infinite}
+@keyframes voy-legend{50%{box-shadow:0 0 44px #ffd968}}
+.voy-cost{position:absolute;top:-13px;left:-13px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;
+  font-size:21px;font-weight:900;color:#062a44;background:radial-gradient(circle at 35% 30%,#bfeaff,#3fa9f5);border:2.5px solid #eaf6ff}
+.voy-card-icon{font-size:56px}
+.voy-card-big .voy-card-icon{font-size:68px}
+.voy-card-name{font-size:19px;font-weight:900}
+.voy-card-kw{font-size:12px;font-weight:800;letter-spacing:.14em;color:#ffd968}
+.voy-card-text{font-size:14.5px;color:#cfeaff;flex:1}
+.voy-card-stats{display:flex;gap:18px;font-size:21px}
+.voy-atk{color:#ffb59d}.voy-hp{color:#ff9db1}.voy-hurt{color:#ff5d73}
+.voy-unafford{opacity:.48;filter:saturate(.5);cursor:default}
+.voy-selected{outline:4px solid #ffd968;transform:translateY(-10px) scale(1.05)}
+.voy-hand .voy-card{width:172px;min-height:222px}
+.voy-hand-label{text-align:center;font-size:18px;font-weight:900;color:#ffe9a8;margin:14px 0 12px}
+
+/* Battle & Boss Raid */
+.voy-boss,.voy-enemy{display:flex;gap:20px;align-items:center;border-radius:20px;padding:16px 22px;
+  background:linear-gradient(120deg,#5e1f3d,#141034 60%,#062a44);border:2.5px solid #ff7a59;box-shadow:0 0 34px #ff5a3c59}
+.voy-enemy{border-color:#d4af37}
+.voy-boss-icon{font-size:104px;line-height:1;animation:voy-bob 2.6s ease-in-out infinite}
+.voy-enemy-icon{font-size:64px}
+.voy-boss-phase2{border-color:#ff3b30;box-shadow:0 0 48px #ff3b30a6}
+.voy-boss-info{flex:1;min-width:0}
+.voy-boss-name{font-size:clamp(26px,4vw,40px);font-weight:900;color:#ffe3d8}
+.voy-phase2{font-size:15px;color:#fff;background:#d7261e;border-radius:8px;padding:3px 10px}
+.voy-bar{position:relative;height:30px;border-radius:999px;overflow:hidden;margin-top:9px;background:#0000008c;border:1.5px solid #ffffff66}
+.voy-bar i{position:absolute;inset:0 auto 0 0;transition:width .5s}
+.voy-bar b{position:relative;display:grid;place-items:center;height:100%;font-size:17px;color:#fff;text-shadow:0 1px 4px #000}
+.voy-bar-boss i{background:linear-gradient(90deg,#ff3b30,#ffb59d)}
+.voy-bar-hero i{background:linear-gradient(90deg,#1fae5f,#7dffb0)}
+.voy-intent{margin-top:11px;font-size:19px;font-weight:700;color:#ffe9a8;background:#d7261e47;border:1.5px dashed #ff9d8a;border-radius:12px;padding:9px 14px}
+.voy-lanes{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+.voy-lane{min-height:118px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;text-align:center}
+.voy-lane-empty{border:2.5px dashed #7fd4ff8c;color:#9fd0ee;font-weight:800;background:#0a3a5c59;cursor:pointer}
+.voy-minion{background:linear-gradient(180deg,#164a73,#0a2c49);border:3px solid #8fb8cf}
+.voy-minion.voy-r-rare{border-color:#3fa9f5}.voy-minion.voy-r-epic{border-color:#b06ee8}
+.voy-min-icon{font-size:44px}
+.voy-min-name{font-size:16.5px;font-weight:900}
+.voy-sick{opacity:.62}
+.voy-vs{text-align:center;font-size:14.5px;font-weight:700;color:#9fd0ee;margin-top:12px}
+.voy-hero-row{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:16px}
+.voy-hero{flex:1;min-width:240px;font-size:19px}
+.voy-mana{font-size:22px;color:#7fd4ff;font-weight:800}
+.voy-log{margin-top:14px;font-size:17.5px;font-weight:700;text-align:center;background:#042034cc;border:1.5px solid #7fd4ff73;border-radius:13px;padding:11px 16px}
+
+/* Buttons & panels */
+.voy-btn{cursor:pointer;font:900 18px system-ui,sans-serif;border-radius:14px;padding:14px 26px;border:2px solid #d4af37;color:#ffe9a8;background:#062a44e6}
+.voy-btn-end{color:#062a44;background:linear-gradient(180deg,#ffe9a8,#ffb92e);font-size:20px}
+.voy-btn-ghost{border-color:#9fd0ee99;color:#bfe6ff;font-size:16px;padding:11px 20px}
+.voy-btn-choice{flex:1;min-width:230px;font-size:19px;padding:18px 20px}
+.voy-panel{max-width:760px;margin:8px auto;text-align:center;border:2px solid #d4af3799;border-radius:22px;padding:30px;background:linear-gradient(180deg,#0e4a73e0,#052539f0)}
+.voy-panel h2{font-size:32px;margin:0 0 10px;color:#ffe9a8}
+.voy-panel p{font-size:19px;line-height:1.5;color:#dff3ff}
+.voy-choice-row{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:20px}
+.voy-rest-icon,.voy-end-icon{font-size:88px;line-height:1.1;animation:voy-bob 3s ease-in-out infinite}
+.voy-end-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:18px 0 4px}
+.voy-end-stats span{background:#03182abf;border:1.5px solid #d4af3780;border-radius:14px;padding:12px 8px;font-weight:700;color:#bfe6ff}
+.voy-end-stats b{display:block;font-size:25px;color:#fff}
+@media (max-width:760px){
+  .voy-main{padding:14px 12px 40px}.voy-chip{font-size:14px;padding:6px 11px}
+  .voy-map{height:62vh;min-height:430px}.voy-map-legend{display:none}
+  .voy-node{width:82px}.voy-node-icon{font-size:23px}.voy-node-name{font-size:11px}
+  .voy-node-boss{width:96px}.voy-boss-icon{font-size:66px}.voy-intent{font-size:16px}
+  .voy-lanes{gap:8px}.voy-min-icon{font-size:32px}.voy-min-name{font-size:13px}
+  .voy-hand .voy-card,.voy-card,.voy-card-big{width:calc(50% - 10px);min-width:148px;min-height:210px}
+  .voy-ribbon{font-size:16px;left:12px;bottom:12px}
+  .voy-ribbon-docked{left:50%}
+}
+
+/* Screenshot staging (?shot=boss / ?shot=voyage): compact so hero, hand
+   and End Turn all fit inside an 800px-tall frame. */
+.voy-shot .voy-head{padding:10px 22px 0}
+.voy-shot .voy-title{font-size:32px}
+.voy-shot .voy-sub{font-size:15px}
+.voy-shot .voy-hud{margin-top:7px}
+.voy-shot .voy-chip{font-size:14px;padding:5px 12px}
+.voy-shot .voy-main{padding:8px 22px 10px}
+.voy-shot .voy-boss{padding:10px 18px}
+.voy-shot .voy-boss-icon{font-size:46px}
+.voy-shot .voy-boss-name{font-size:30px}
+.voy-shot .voy-bar{height:23px;margin-top:6px}
+.voy-shot .voy-intent{margin-top:7px;font-size:16px;padding:6px 12px}
+.voy-shot .voy-lanes{margin-top:10px}
+.voy-shot .voy-lane{min-height:64px;padding:4px}
+.voy-shot .voy-min-icon{font-size:24px}
+.voy-shot .voy-vs{margin-top:7px}
+.voy-shot .voy-hero-row{margin-top:9px}
+.voy-shot .voy-log{margin-top:6px;font-size:14px;padding:5px 12px}
+.voy-shot .voy-hand-label{margin:8px 0 7px;font-size:16px}
+.voy-shot .voy-hand{gap:12px}
+.voy-shot .voy-hand .voy-card{width:146px;min-height:138px;padding:8px}
+.voy-shot .voy-card-icon{font-size:28px}
+.voy-shot .voy-card-name{font-size:16px}
+.voy-shot .voy-card-text{font-size:12.5px}
+.voy-shot .voy-card-stats{font-size:17px}
+
+.voy-shot .voy-sub{display:none}
+.voy-shot .voy-hand-label{margin:5px 0 5px}
